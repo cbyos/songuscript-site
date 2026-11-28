@@ -4,6 +4,8 @@ const MARK_D="M265.3,401.93c-2.35-2.89-7.03-1.16-6.91,2.56.06,2.06.21,4.45.5,7.1
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const clamp=x=>x<0?0:x>1?1:x, lerp=(a,b,t)=>a+(b-a)*t, seg=(p,a,b)=>clamp((p-a)/(b-a));
 const eo3=t=>1-Math.pow(1-t,3), io3=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, io5=t=>t<.5?16*t**5:1-Math.pow(-2*t+2,5)/2;
+/* sine ease: gentle start and finish, a soft middle (half the peak speed of io3) */
+const soft=t=>(1-Math.cos(Math.PI*clamp(t)))/2;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(RM)document.documentElement.classList.add('rm');
 const NS='http://www.w3.org/2000/svg';
@@ -52,7 +54,7 @@ function rOpen(p){
   const vw=open.querySelector('.stick').clientWidth,vh=open.querySelector('.stick').clientHeight;
   const S0=Math.min(340,vw*.66,vh*.42),cy0=vh*(vw<820?.36:.38),I=132;
   const SS=Math.min(340,vw*.87),ms=lerp(SS,S0,intro),mc=lerp(vh/2,cy0,intro); /* splash size and centre → hero */
-  const q=io5(seg(p,.04,.72));
+  const q=soft(seg(p,.02,.8));
   const fw=lerp(vw+2,I,q),fh=lerp(vh+2,I,q),cy=lerp(vh/2,cy0,q),r=lerp(0,I*.2237,q*q);
   Object.assign(frame.style,{left:(vw/2-fw/2)+'px',top:(cy-fh/2)+'px',width:fw+'px',height:fh+'px',borderRadius:r+'px',boxShadow:q>.6?'0 6px 16px rgba(31,42,68,.22)':'none'});
   const sz=lerp(ms,I,q),my=lerp(mc,cy0,q);Object.assign(turn.style,{left:(vw/2-sz/2)+'px',top:(my-sz/2)+'px',width:sz+'px',height:sz+'px'});
@@ -78,6 +80,11 @@ const FRAGS=[
 const sbox=$('#scatterBox');
 sbox.insertAdjacentHTML('beforeend',FRAGS.map((f,i)=>`<div class="frag" id="f${i}" style="width:${f.w}px">${f.html}</div>`).join(''));
 const fragEls=FRAGS.map((_,i)=>$('#f'+i)),doc=$('#doc');
+/* The gathered stack: scraps measured from their real heights, with even gaps between them,
+   and the document grown to hold them with the same margin top and bottom. */
+const STACK_TOP=96,STACK_GAP=14,STACK_MARGIN=19;
+function stackFrags(){let y=STACK_TOP;FRAGS.forEach((f,i)=>{f.d[1]=y;y+=fragEls[i].offsetHeight+STACK_GAP});doc.style.height=(y-STACK_GAP+STACK_MARGIN-doc.offsetTop)+'px'}
+stackFrags();
 function rScatter(p){
   FRAGS.forEach((f,i)=>{const k=io3(seg(p,.1+i*.05,.5+i*.05));fragEls[i].style.transform=`translate(${lerp(f.s[0],f.d[0],k)}px,${lerp(f.s[1],f.d[1],k)}px) rotate(${lerp(f.s[2],0,k)}deg)`});
   doc.style.opacity=seg(p,.45,.8);
@@ -119,7 +126,7 @@ function rVoice(p){
   recBar.setAttribute('opacity',1-seg(p,.6,.68));
   recBar.setAttribute('transform',`translate(0 ${seg(p,.6,.68)*20})`);
   take1.setAttribute('opacity',seg(p,.62,.7));take2.setAttribute('opacity',seg(p,.78,.86));
-  recBtn.setAttribute('opacity',r>0&&r<1&&Math.floor(p*90)%2?.45:1);
+  recBtn.setAttribute('opacity',1-.65*Math.min(seg(p,.04,.08),1-seg(p,.56,.6)));
 }
 
 /* ---------- 5. RHYMES ---------- */
@@ -130,38 +137,132 @@ const chips=$$('.chip');
 function rRhymes(p){chips.forEach((c,i)=>{const k=eo3(seg(p,.08+i*.035,.15+i*.035));c.style.opacity=k;c.style.transform=`translateY(${10*(1-k)}px) scale(${.9+.1*k})`})}
 
 /* ---------- 6. RIFFS ---------- */
-const rs=$('#riffSvg');
-const TX=48,BW=164,CW=BW/8,TY=36,SG=13;
+/* The intro riff (tab, with its rhythm) and the chorus hook (treble staff), engraved the way the app draws them
+   (Songuscript/Layout/TabRenderer.swift, StaffLayout.swift and StaffRenderer.swift), with the music from the
+   App Store screenshot song (SonguscriptTests/Screenshots/ScreenshotSongTests.swift). Music symbols are
+   Bravura's own outlines (SMuFL; SIL Open Font License, fonts/Bravura-OFL.txt), in staff spaces with the
+   origin on the baseline, so no font file is needed. */
+const BRAVURA={
+  gClef:{w:2.684,d:'M1.504 -1.66C1.496 -1.708 1.504 -1.712 1.528 -1.736C1.592 -1.796 1.676 -1.88 1.752 -1.964C2.088 -2.332 2.288 -2.808 2.288 -3.26C2.288 -3.608 2.192 -3.952 2.028 -4.192C1.968 -4.28 1.864 -4.392 1.82 -4.392C1.764 -4.392 1.64 -4.288 1.56 -4.2C1.264 -3.872 1.168 -3.372 1.168 -2.956C1.168 -2.724 1.196 -2.464 1.224 -2.3C1.232 -2.252 1.236 -2.244 1.188 -2.204C0.932 -1.992 0.656 -1.748 0.448 -1.492C0.172 -1.148 0 -0.776 0 -0.348C0 0.348 0.476 1.008 1.456 1.008C1.548 1.008 1.652 1 1.732 0.984C1.776 0.976 1.784 0.972 1.792 1.02C1.84 1.288 1.9 1.636 1.9 1.824C1.9 2.416 1.5 2.488 1.264 2.488C1.048 2.488 0.944 2.424 0.944 2.372C0.944 2.344 0.98 2.332 1.072 2.304C1.196 2.268 1.34 2.16 1.34 1.928C1.34 1.708 1.2 1.52 0.956 1.52C0.688 1.52 0.528 1.732 0.528 1.98C0.528 2.24 0.684 2.632 1.288 2.632C1.556 2.632 2.076 2.512 2.076 1.832C2.076 1.604 2.004 1.224 1.96 0.976C1.952 0.928 1.956 0.932 2.012 0.908C2.416 0.748 2.684 0.408 2.684 -0.044C2.684 -0.556 2.308 -1.008 1.72 -1.008C1.616 -1.008 1.616 -1.008 1.604 -1.08ZM1.88 -3.772C2.012 -3.772 2.12 -3.664 2.12 -3.444C2.12 -3.168 1.988 -2.912 1.676 -2.6C1.612 -2.536 1.516 -2.444 1.424 -2.364C1.396 -2.34 1.38 -2.344 1.372 -2.396C1.356 -2.5 1.348 -2.636 1.348 -2.764C1.348 -3.388 1.636 -3.772 1.88 -3.772ZM1.444 -1.048C1.456 -0.972 1.456 -0.976 1.384 -0.952C1.032 -0.832 0.804 -0.516 0.804 -0.176C0.804 0.184 0.992 0.44 1.264 0.532C1.296 0.544 1.344 0.556 1.372 0.556C1.404 0.556 1.42 0.536 1.42 0.512C1.42 0.484 1.388 0.472 1.36 0.46C1.192 0.388 1.072 0.216 1.072 0.032C1.072 -0.196 1.228 -0.368 1.472 -0.436C1.536 -0.452 1.544 -0.448 1.552 -0.404L1.752 0.788C1.76 0.832 1.756 0.832 1.696 0.844C1.632 0.856 1.552 0.864 1.472 0.864C0.772 0.864 0.32 0.476 0.32 -0.08C0.32 -0.316 0.36 -0.632 0.692 -1.008C0.932 -1.276 1.116 -1.424 1.304 -1.576C1.344 -1.608 1.352 -1.604 1.36 -1.56ZM1.72 -0.412C1.712 -0.46 1.716 -0.472 1.764 -0.468C2.088 -0.44 2.356 -0.168 2.356 0.184C2.356 0.436 2.204 0.64 1.98 0.752C1.932 0.776 1.924 0.776 1.916 0.728Z'},
+  noteheadBlack:{w:1.18,d:'M0.388 0.5C0.744 0.5 1.18 0.172 1.18 -0.168C1.18 -0.372 1.02 -0.5 0.792 -0.5C0.352 -0.5 0 -0.176 0 0.168C0 0.376 0.172 0.5 0.388 0.5Z'},
+  noteheadHalf:{w:1.18,d:'M0.388 0.5C1.048 0.5 1.18 -0.036 1.18 -0.168C1.18 -0.372 1.016 -0.5 0.784 -0.5C0.188 -0.5 0 -0.04 0 0.168C0 0.38 0.168 0.5 0.388 0.5ZM0.692 0.184C0.512 0.304 0.388 0.348 0.3 0.348C0.216 0.348 0.168 0.304 0.14 0.256C0.128 0.232 0.116 0.204 0.116 0.176C0.116 0.088 0.204 -0.02 0.48 -0.18C0.68 -0.296 0.804 -0.336 0.884 -0.336C0.96 -0.336 1.004 -0.3 1.032 -0.252C1.044 -0.228 1.056 -0.204 1.056 -0.176C1.056 -0.096 0.972 0 0.692 0.184Z'},
+  sharp:{w:0.996,d:'M0.948 -0.472C0.976 -0.484 0.996 -0.516 0.996 -0.54L0.996 -0.824C0.996 -0.844 0.984 -0.856 0.968 -0.856C0.96 -0.856 0.956 -0.856 0.948 -0.852C0.948 -0.852 0.868 -0.82 0.848 -0.816C0.82 -0.816 0.792 -0.836 0.792 -0.868L0.792 -1.356C0.792 -1.38 0.768 -1.4 0.736 -1.4C0.696 -1.4 0.672 -1.38 0.672 -1.356L0.672 -0.836C0.668 -0.796 0.656 -0.744 0.62 -0.72C0.572 -0.692 0.436 -0.636 0.368 -0.62C0.332 -0.62 0.32 -0.668 0.32 -0.7L0.32 -1.18C0.32 -1.204 0.292 -1.224 0.264 -1.224C0.224 -1.224 0.2 -1.204 0.2 -1.18L0.2 -0.64C0.2 -0.584 0.176 -0.544 0.152 -0.532C0.128 -0.52 0.048 -0.488 0.048 -0.488C0.02 -0.48 0 -0.448 0 -0.424L0 -0.14C0 -0.116 0.012 -0.104 0.032 -0.104C0.036 -0.104 0.044 -0.108 0.048 -0.108C0.048 -0.108 0.108 -0.132 0.136 -0.148C0.14 -0.148 0.144 -0.152 0.148 -0.152C0.176 -0.152 0.2 -0.112 0.2 -0.08L0.2 0.316C0.2 0.36 0.18 0.396 0.156 0.408C0.132 0.416 0.048 0.452 0.048 0.452C0.02 0.46 0 0.492 0 0.516L0 0.8C0 0.824 0.012 0.836 0.032 0.836C0.036 0.836 0.044 0.832 0.048 0.832C0.048 0.832 0.104 0.808 0.14 0.796C0.144 0.792 0.148 0.792 0.152 0.792C0.18 0.792 0.2 0.836 0.2 0.856L0.2 1.348C0.2 1.372 0.224 1.392 0.252 1.392C0.292 1.392 0.32 1.372 0.32 1.348L0.32 0.792C0.32 0.74 0.34 0.712 0.36 0.704L0.604 0.604C0.608 0.604 0.616 0.6 0.62 0.6C0.652 0.6 0.672 0.648 0.672 0.672L0.672 1.172C0.672 1.196 0.696 1.216 0.724 1.216C0.768 1.216 0.792 1.196 0.792 1.172L0.792 0.604C0.792 0.572 0.808 0.524 0.836 0.512C0.864 0.5 0.948 0.468 0.948 0.468C0.976 0.456 0.996 0.424 0.996 0.4L0.996 0.116C0.996 0.096 0.984 0.084 0.968 0.084C0.96 0.084 0.956 0.084 0.948 0.088L0.844 0.128C0.82 0.128 0.792 0.104 0.792 0.056L0.792 -0.316C0.792 -0.344 0.812 -0.42 0.844 -0.432ZM0.672 0.18C0.648 0.26 0.46 0.34 0.368 0.34C0.344 0.34 0.324 0.332 0.32 0.32C0.312 0.304 0.308 0.216 0.308 0.12C0.308 -0.004 0.312 -0.144 0.32 -0.176C0.328 -0.244 0.512 -0.328 0.612 -0.328C0.64 -0.328 0.664 -0.32 0.672 -0.304C0.68 -0.284 0.688 -0.184 0.688 -0.076C0.688 0.032 0.68 0.144 0.672 0.18Z'},
+  dot:{w:0.4,d:'M0.4 0C0.4 -0.112 0.312 -0.2 0.2 -0.2C0.088 -0.2 0 -0.112 0 0C0 0.112 0.088 0.2 0.2 0.2C0.312 0.2 0.4 0.112 0.4 0Z'},
+  rest8th:{w:1,d:'M0.536 -0.428C0.536 -0.576 0.416 -0.696 0.268 -0.696C0.12 -0.696 0 -0.576 0 -0.428C0 -0.344 0.048 -0.272 0.108 -0.224C0.144 -0.2 0.18 -0.18 0.22 -0.172C0.252 -0.164 0.288 -0.156 0.324 -0.156C0.38 -0.156 0.436 -0.168 0.48 -0.184C0.536 -0.2 0.572 -0.216 0.624 -0.244C0.632 -0.248 0.64 -0.248 0.644 -0.248C0.66 -0.248 0.664 -0.232 0.664 -0.212C0.664 -0.2 0.664 -0.184 0.66 -0.168C0.648 -0.108 0.36 0.688 0.288 0.952C0.288 1 0.38 1.004 0.404 1.004C0.448 1.004 0.504 0.996 0.544 0.964C0.556 0.956 0.948 -0.448 0.948 -0.448C0.964 -0.52 0.984 -0.584 0.988 -0.604C0.988 -0.644 0.948 -0.664 0.94 -0.668C0.932 -0.668 0.92 -0.668 0.896 -0.652C0.868 -0.628 0.668 -0.388 0.536 -0.388Z'},
+  restQuarter:{w:1.08,d:'M0.312 0.152C0.376 0.232 0.432 0.308 0.484 0.392C0.492 0.408 0.508 0.44 0.508 0.448C0.508 0.452 0.508 0.46 0.504 0.464C0.496 0.48 0.48 0.484 0.46 0.484C0.444 0.484 0.412 0.476 0.396 0.472C0.376 0.472 0.352 0.46 0.332 0.46C0.16 0.46 0.004 0.632 0.004 0.844C0.004 1.044 0.176 1.24 0.468 1.464C0.5 1.488 0.54 1.5 0.572 1.5C0.6 1.5 0.628 1.492 0.632 1.476C0.636 1.464 0.64 1.456 0.64 1.448C0.64 1.412 0.608 1.38 0.576 1.352C0.524 1.352 0.48 1.244 0.472 1.208C0.46 1.176 0.456 1.14 0.456 1.104C0.456 0.98 0.516 0.84 0.644 0.816C0.664 0.812 0.684 0.812 0.708 0.812C0.824 0.812 0.956 0.856 1.02 0.88C1.024 0.88 1.028 0.884 1.032 0.884C1.044 0.888 1.052 0.888 1.06 0.888C1.072 0.888 1.08 0.884 1.08 0.872C1.08 0.824 0.976 0.692 0.932 0.644C0.78 0.46 0.656 0.312 0.656 0.088C0.656 0.072 0.66 0.052 0.66 0.036C0.676 -0.196 0.82 -0.388 0.924 -0.552C0.936 -0.572 0.94 -0.592 0.94 -0.612C0.94 -0.652 0.924 -0.688 0.924 -0.688C0.924 -0.688 0.332 -1.392 0.264 -1.46C0.244 -1.48 0.216 -1.492 0.192 -1.492C0.152 -1.492 0.112 -1.464 0.112 -1.408C0.112 -1.388 0.116 -1.368 0.128 -1.344C0.144 -1.3 0.372 -1.096 0.372 -0.808C0.372 -0.66 0.312 -0.488 0.132 -0.3C0.092 -0.26 0.076 -0.216 0.076 -0.184C0.076 -0.128 0.116 -0.088 0.116 -0.088Z'},
+  tuplet3:{w:1.184,d:'M0.488 -0.828C0.436 -0.828 0.408 -0.804 0.408 -0.768C0.408 -0.732 0.436 -0.708 0.488 -0.708L0.528 -0.708C0.676 -0.708 0.748 -0.62 0.748 -0.492C0.748 -0.316 0.624 -0.072 0.38 -0.072C0.3 -0.072 0.236 -0.104 0.236 -0.144C0.236 -0.168 0.256 -0.176 0.288 -0.192C0.332 -0.212 0.388 -0.26 0.388 -0.364C0.388 -0.46 0.32 -0.508 0.236 -0.508C0.124 -0.508 0.04 -0.408 0.04 -0.276C0.04 -0.116 0.168 0.032 0.452 0.032C0.792 0.032 1.072 -0.172 1.072 -0.488C1.072 -0.588 1.02 -0.684 0.916 -0.736C0.888 -0.748 0.872 -0.752 0.872 -0.772C0.872 -0.784 0.888 -0.792 0.92 -0.808C1.088 -0.876 1.224 -1.004 1.224 -1.164C1.224 -1.372 1.024 -1.5 0.78 -1.5C0.528 -1.5 0.32 -1.368 0.312 -1.152L0.312 -1.144C0.312 -1.044 0.376 -0.98 0.464 -0.98C0.564 -0.98 0.644 -1.06 0.644 -1.168C0.644 -1.212 0.628 -1.244 0.608 -1.268C0.58 -1.292 0.56 -1.308 0.56 -1.32C0.56 -1.348 0.608 -1.376 0.692 -1.376C0.848 -1.376 0.9 -1.28 0.9 -1.192C0.9 -0.98 0.764 -0.828 0.532 -0.828Z'},
+  timeSig4:{w:1.88,d:'M1.448 0.296L1.448 -0.56C1.448 -0.592 1.444 -0.628 1.4 -0.628C1.364 -0.628 1.344 -0.62 1.32 -0.592L0.94 -0.132C0.924 -0.112 0.904 -0.088 0.904 -0.04L0.904 0.296L0.364 0.296C0.684 0.024 1.324 -0.884 1.336 -0.928C1.336 -0.936 1.34 -0.94 1.34 -0.948C1.34 -0.98 1.312 -1.004 1.28 -1.004C1.244 -1.004 1.08 -0.996 1.008 -0.996C0.936 -0.996 0.756 -1.004 0.724 -1.004C0.688 -1.004 0.632 -0.992 0.632 -0.928C0.632 -0.432 0.24 0.124 0.12 0.292L0.096 0.324C0.096 0.328 0.092 0.332 0.092 0.336C0.084 0.352 0.08 0.368 0.08 0.38C0.08 0.42 0.112 0.448 0.16 0.448L0.904 0.448L0.904 0.7C0.904 0.808 0.816 0.84 0.744 0.84C0.68 0.84 0.652 0.876 0.652 0.916C0.652 0.956 0.668 1 0.728 1L1.58 1C1.62 1 1.66 0.972 1.66 0.916C1.66 0.86 1.612 0.836 1.572 0.836C1.532 0.836 1.448 0.812 1.448 0.684L1.448 0.448L1.74 0.448C1.78 0.448 1.8 0.42 1.8 0.372C1.8 0.324 1.784 0.296 1.74 0.296Z'}
+};
+const rs=$('#riffSvg'),INK='#1F2A44',BG='#F3EBDD',GREY='#5B6378';
+const X0=14,END=546;
+const f2=v=>+v.toFixed(2);
+const use=(n,x,y,s)=>`<use href="#bv-${n}" fill="${INK}" transform="translate(${f2(x)} ${f2(y)}) scale(${s})"/>`;
+const line=(x1,y1,x2,y2,a='')=>`<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="${INK}" ${a}/>`;
+const nt=(x,inner)=>`<g class="nt" data-x="${f2(x)}">${inner}</g>`;
+let riff=`<defs>${Object.entries(BRAVURA).map(([n,g])=>`<path id="bv-${n}" d="${g.d}"/>`).join('')}</defs>`;
+
+/* -- tab: string 0 is the top e; an eighth-note grid, 8 columns a bar -- */
+const TTX=42,TBW=(END-TTX)/3,TY=40,SG=13,TB=TY+5*SG,PAD=12,CW=(TBW-2*PAD)/8;
+const cx=(b,c)=>TTX+b*TBW+PAD+c*CW+CW/2, sy=s=>TY+s*SG;
 const TAB=[[0,0,5,3],[0,0,1,3],[0,2,3,0],[0,3,2,0],[0,4,1,3],[0,5,2,0],[0,6,2,2],[0,7,1,3],[1,0,4,3],[1,1,4,3],[1,2,2,0],[1,3,1,3],[1,4,3,2],[1,5,2,0],[1,6,1,3],[1,6,0,3],[2,0,0,3],[2,1,0,5],[2,2,1,5],[2,3,1,3],[2,4,2,4],[2,6,2,2]];
-const TECH=[[0,6,'h'],[1,0,'PM'],[1,1,'PM'],[2,1,'/'],[2,3,'p'],[2,4,'b'],[2,6,'~']];
-const cx=(b,c)=>TX+b*BW+c*CW+CW/2;
-const SY=212,SGAP=11,SB=SY+4*SGAP; /* bottom line = E4 */
-const STEP={C4:-2,D4:-1,E4:0,F4:1,'F#4':1,G4:2,A4:3,B4:4,C5:5,'C#5':5,D5:6,E5:7};
-const HOOK=[[0,0,'D5',1],[0,1,'D5',1],[0,2,'B4',2],[0,4,'A4',1],[0,5,'G4',1],[0,6,'A4',2],[1,0,'A4',1],[1,1,'G4',.5],[1,1.5,'F#4',.5],[1,2,'G4',3],[2,0,'B4',.67],[2,.67,'C#5',.67],[2,1.33,'D5',.67],[2,2,'E5',4]];
-let riff=`<text x="10" y="${TY+SG*2.6}" font-size="11" font-weight="700" fill="#5B6378" transform="rotate(-90 18 ${TY+SG*2.5})">TAB</text>`;
-for(let i=0;i<6;i++)riff+=`<line x1="${TX}" x2="${TX+3*BW}" y1="${TY+i*SG}" y2="${TY+i*SG}" stroke="#1F2A44" stroke-opacity=".35"/>`;
-for(let b=0;b<=3;b++)riff+=`<line x1="${TX+b*BW}" x2="${TX+b*BW}" y1="${TY}" y2="${TY+5*SG}" stroke="#1F2A44" stroke-opacity=".6"/>`;
-riff+=TAB.map(([b,c,s,f])=>`<g class="nt" data-x="${cx(b,c)}"><rect x="${cx(b,c)-6}" y="${TY+s*SG-7}" width="12" height="14" fill="#F3EBDD"/><text x="${cx(b,c)}" y="${TY+s*SG+4.5}" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1F2A44">${f}</text></g>`).join('');
-riff+=TECH.map(([b,c,t])=>`<text class="nt" data-x="${cx(b,c)}" x="${cx(b,c)}" y="${TY-10}" font-size="11" font-style="italic" text-anchor="middle" fill="#5B6378">${t}</text>`).join('');
-riff+=`<text x="${TX}" y="${TY+5*SG+26}" font-size="12" font-weight="600" fill="#5B6378">Intro riff</text>`;
-for(let i=0;i<5;i++)riff+=`<line x1="${TX}" x2="${TX+3*BW}" y1="${SY+i*SGAP}" y2="${SY+i*SGAP}" stroke="#1F2A44" stroke-opacity=".35"/>`;
-for(let b=0;b<=3;b++)riff+=`<line x1="${TX+b*BW}" x2="${TX+b*BW}" y1="${SY}" y2="${SB}" stroke="#1F2A44" stroke-opacity=".6"/>`;
-riff+=`<text x="${TX-34}" y="${SB+9}" font-size="58" fill="#1F2A44" font-family="'Apple Symbols','Noto Music','Segoe UI Symbol',serif">𝄞</text>`;
-riff+=HOOK.map(([b,beat,pt,dur])=>{const x=TX+b*BW+14+beat*(BW-20)/4,st=STEP[pt],y=SB-st*SGAP/2,up=st<4,hollow=dur>=2&&dur<3||dur>=4;
-  let g=`<g class="nt" data-x="${x}">`;
-  if(st>=8||st<=-2)g+=`<line x1="${x-9}" x2="${x+9}" y1="${y}" y2="${y}" stroke="#1F2A44"/>`;
-  if(pt.includes('#'))g+=`<text x="${x-15}" y="${y+5}" font-size="15" fill="#1F2A44">♯</text>`;
-  g+=`<ellipse cx="${x}" cy="${y}" rx="6" ry="4.3" transform="rotate(-22 ${x} ${y})" fill="${hollow?'none':'#1F2A44'}" stroke="#1F2A44" stroke-width="${hollow?1.6:0}"/>`;
-  if(dur<4)g+=up?`<line x1="${x+5.4}" x2="${x+5.4}" y1="${y-1}" y2="${y-30}" stroke="#1F2A44" stroke-width="1.3"/>`:`<line x1="${x-5.4}" x2="${x-5.4}" y1="${y+1}" y2="${y+30}" stroke="#1F2A44" stroke-width="1.3"/>`;
-  if(dur===3)g+=`<circle cx="${x+10}" cy="${y-2}" r="1.8" fill="#1F2A44"/>`;
-  return g+'</g>'}).join('');
-riff+=`<text class="nt" data-x="${TX+2*BW+30}" x="${TX+2*BW+34}" y="${SY-34}" font-size="11" font-style="italic" fill="#5B6378">3</text>`;
-riff+=`<text x="${TX}" y="${SB+44}" font-size="12" font-weight="600" fill="#5B6378">Chorus hook</text>`;
-riff+=`<line id="ph" x1="0" x2="0" y1="${TY-22}" y2="${SB+18}" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/>`;
+for(let s=0;s<6;s++)riff+=line(X0,sy(s),END,sy(s),'stroke-opacity=".45"');
+for(const x of [X0,TTX+TBW,TTX+2*TBW])riff+=line(x,TY,x,TB,'stroke-opacity=".6"');
+riff+=line(END-4.5,TY,END-4.5,TB,'stroke-opacity=".6"')+line(END-1.25,TY,END-1.25,TB,'stroke-width="2.5"');
+['T','A','B'].forEach((l,i)=>{const y=TY+5*SG/3*(i+.5);riff+=`<rect x="${X0+9}" y="${f2(y-6)}" width="12" height="12" fill="${BG}"/><text x="${X0+15}" y="${f2(y+4.7)}" font-size="13" font-weight="700" text-anchor="middle" fill="${INK}">${l}</text>`});
+riff+=TAB.map(([b,c,s,f])=>nt(cx(b,c),`<rect x="${f2(cx(b,c)-6)}" y="${sy(s)-7.5}" width="12" height="15" fill="${BG}"/><text x="${f2(cx(b,c))}" y="${sy(s)+4.5}" font-size="12.5" font-weight="600" text-anchor="middle" fill="${INK}" style="font-variant-numeric:tabular-nums">${f}</text>`)).join('');
+const tmark=(x,y,t,a='middle')=>`<text x="${f2(x)}" y="${f2(y)}" font-size="9.5" font-weight="600" text-anchor="${a}" fill="${INK}">${t}</text>`;
+/* hammer-on and pull-off: an arc over the two notes with H or P */
+for(const [b,c0,c1,s,l] of [[0,5,6,2,'H'],[2,2,3,1,'P']]){const a=cx(b,c0),z=cx(b,c1),y=sy(s)-8.5;
+  riff+=nt(z,`<path d="M${f2(a)} ${y}Q${f2((a+z)/2)} ${y-6} ${f2(z)} ${y}" fill="none" stroke="${INK}"/>${tmark((a+z)/2,y-6.5,l)}`)}
+/* slide up: a rising line between the two notes */
+riff+=nt(cx(2,1),line(cx(2,0)+5,sy(0)+4.5,cx(2,1)-5,sy(0)-4.5));
+const ABOVE=TY-14;
+/* palm mute: one P.M. with a dashed line to the last muted note */
+{const x=cx(1,0),e=cx(1,1)+CW/2-2;riff+=nt(x,tmark(x,ABOVE+3.5,'P.M.')+line(x+14,ABOVE,e,ABOVE,'stroke-dasharray="3 3"')+line(e,ABOVE-3,e,ABOVE+3))}
+/* bend: a curved arrow from the note to just above the tab, and how far it bends */
+{const x=cx(2,4),s0=[x+5,sy(2)],pk=[x+4+CW*.35,TY-3];
+  riff+=nt(x,`<path d="M${f2(s0[0])} ${s0[1]}Q${f2(pk[0])} ${s0[1]} ${f2(pk[0])} ${pk[1]}" fill="none" stroke="${INK}"/><path d="M${f2(pk[0])} ${pk[1]-1}l-3 5h6z" fill="${INK}"/>${tmark(pk[0],TY-8,'full')}`)}
+/* vibrato: a wave above the note */
+{const x=cx(2,6),w=CW*1.5/6;let d=`M${f2(x-CW*.3)} ${ABOVE}`;for(let i=0;i<6;i++)d+=`q${f2(w/2)} ${i%2?3.5:-3.5} ${f2(w)} 0`;riff+=nt(x,`<path d="${d}" fill="none" stroke="${INK}"/>`)}
+/* rhythm under the tab: a stem per note, eighths beamed in pairs by beat */
+const RHY=[[0,0,2],[0,2,1],[0,3,1],[0,4,1],[0,5,1],[0,6,1],[0,7,1],[1,0,1],[1,1,1],[1,2,1],[1,3,1],[1,4,1],[1,5,1],[1,6,2],[2,0,1],[2,1,1],[2,2,1],[2,3,1],[2,4,2],[2,6,2]];
+const RT=TB+SG*.7,RB=RT+SG*2,BT=Math.max(SG*.22,2);
+riff+=RHY.map(([b,c])=>nt(cx(b,c),line(cx(b,c),RT,cx(b,c),RB,'stroke-width="1.2"'))).join('');
+RHY.forEach(([b,c,d],i)=>{const n=RHY[i+1];if(d===1&&c%2===0&&n&&n[0]===b&&n[1]===c+1&&n[2]===1)
+  riff+=nt(cx(b,c+1),`<rect x="${f2(cx(b,c)-.6)}" y="${f2(RB-BT)}" width="${f2(CW+1.2)}" height="${f2(BT)}" fill="${INK}"/>`)});
+riff+=`<text x="${X0}" y="${f2(RB+30)}" font-size="12" font-weight="600" fill="${GREY}">Intro riff</text>`;
+
+/* -- staff: treble clef, the song's key (G: F♯) and 4/4, spaced and beamed the way the app does it -- */
+const SP=11,SB=262,ST=SB-4*SP,STX=107,SBW=(END-STX)/3,yPos=p=>SB-p*SP/2,HW=1.18*SP,STH=.12*SP;
+const POS={'F#4':1,G4:2,A4:3,B4:4,'C#5':5,D5:6,E5:7};
+const TICKS={2:96,4:48,8:24,16:12};
+/* [pitch or 'r', value, flags]: t = tied to the next note, d = dotted, 3 = triplet, s = written sharp */
+const HOOK=[[['D5',8],['D5',8],['B4',4],['A4',8],['G4',8],['A4',4,'t']],
+  [['A4',8],['G4',16],['F#4',16],['G4',4,'d'],['r',8],['r',4]],
+  [['B4',8,'3'],['C#5',8,'3s'],['D5',8,'3'],['E5',2],['r',4]]];
+for(let i=0;i<5;i++)riff+=line(X0,ST+i*SP,END,ST+i*SP,'stroke-opacity=".55" stroke-width="1.3"');
+for(const x of [STX+SBW,STX+2*SBW])riff+=line(x,ST,x,SB,'stroke-opacity=".7" stroke-width="1.6"');
+riff+=line(END-6,ST,END-6,SB,'stroke-opacity=".7" stroke-width="1.6"')+line(END-2.75,ST,END-2.75,SB,'stroke-width="5.5"');
+riff+=use('gClef',X0+5,yPos(2),SP);
+const KX=X0+5+(2.7+.8)*SP;riff+=use('sharp',KX,yPos(8),SP);
+const TSX=KX+(1+.6)*SP;riff+=use('timeSig4',TSX,yPos(6),SP)+use('timeSig4',TSX,yPos(2),SP);
+const notes=[];
+HOOK.forEach((bar,b)=>{
+  /* natural spacing (app: 1.6 + 1.3·√(ticks/48) spaces, +0.6 if dotted), scaled to fill the bar */
+  let x=SP*1.2;const items=[];
+  for(const [p,v,fl=''] of bar){
+    const tk=fl.includes('3')?TICKS[v]*2/3:TICKS[v]*(fl.includes('d')?1.5:1);
+    const it={p,v,fl,tk,rest:p==='r'};
+    if(fl.includes('s')){it.accX=x;x+=(.996+.25)*SP}
+    it.x=x;items.push(it);
+    x+=SP*(1.6+1.3*Math.sqrt(tk/48))+(fl.includes('d')?SP*.6:0);
+  }
+  const k=SBW/(x+SP*.6),bx=STX+b*SBW;
+  for(const it of items){it.x=bx+it.x*k;if(it.accX!==undefined)it.accX=bx+it.accX*k;it.bar=b;if(!it.rest){it.pos=POS[it.p];it.y=yPos(it.pos);it.up=it.pos<4}notes.push(it)}
+  /* beams: runs of eighths and sixteenths inside one beat; rests break them */
+  let tick=0,run=[];const runs=[];
+  const close=()=>{if(run.length>1)runs.push(run);run=[]};
+  for(const it of items){const beat=Math.floor(tick/48+1e-6),ok=!it.rest&&(it.v===8||it.v===16);
+    if(run.length&&(!ok||run.beat!==beat))close();
+    if(ok){if(!run.length)run.beat=beat;run.push(it)}
+    tick+=it.tk}
+  close();
+  for(const r of runs){
+    const up=r.reduce((a,n)=>a+n.pos,0)/r.length<4,ys=r.map(n=>n.y),mid=yPos(4);
+    const by=up?Math.min(Math.min(...ys)-3.5*SP,mid):Math.max(Math.max(...ys)+3.5*SP,mid);
+    for(const n of r){n.up=up;n.stemEnd=by;n.beamed=true}
+    const sx=n=>up?n.x+HW-STH/2:n.x+STH/2,T=.5*SP,G=.25*SP;
+    const beam=(a,z,lv)=>{const o=lv*(T+G),top=up?by+o:by-o-T;return `<rect x="${f2(a)}" y="${f2(top)}" width="${f2(Math.max(z-a,1))}" height="${f2(T)}" fill="${INK}"/>`};
+    let g=beam(sx(r[0]),sx(r[r.length-1]),0);
+    for(let i=0;i<r.length;i++)if(r[i].v===16){let j=i;while(j+1<r.length&&r[j+1].v===16)j++;
+      g+=j>i?beam(sx(r[i]),sx(r[j]),1):(i===0?beam(sx(r[i]),sx(r[i])+1.1*SP,1):beam(sx(r[i])-1.1*SP,sx(r[i]),1));i=j}
+    riff+=nt(sx(r[r.length-1]),g);
+    /* a 3 over each triplet group, above the notes and the staff */
+    if(r[0].fl.includes('3')){const a=r[0],z=r[r.length-1],top=Math.min(ST,Math.min(...ys)-.5*SP)-.5*SP;
+      riff+=nt(z.x,use('tuplet3',(a.x+z.x+HW)/2-.592*SP,top,SP))}
+  }
+});
+notes.forEach((n,i)=>{
+  if(n.rest){riff+=nt(n.x+.5*SP,use(n.v===8?'rest8th':'restQuarter',n.x,yPos(4),SP));return}
+  let g='';
+  if(n.accX!==undefined)g+=use('sharp',n.accX,n.y,SP);
+  g+=use(n.v===2?'noteheadHalf':'noteheadBlack',n.x,n.y,SP);
+  const end=n.stemEnd??(n.up?n.y-3.5*SP:n.y+3.5*SP);
+  g+=n.up?line(n.x+HW-STH/2,n.y-.168*SP,n.x+HW-STH/2,end,`stroke-width="${STH}"`):line(n.x+STH/2,n.y+.168*SP,n.x+STH/2,end,`stroke-width="${STH}"`);
+  /* a dot sits in a space: a note on a line has its dot in the space above */
+  if(n.fl.includes('d'))g+=use('dot',n.x+HW+.25*SP,yPos(n.pos%2?n.pos:n.pos+1),SP);
+  riff+=nt(n.x+HW/2,g);
+  /* a tie to the next note, on the side away from the stem */
+  if(n.fl.includes('t')){const m=notes.slice(i+1).find(o=>!o.rest),above=!n.up,y=n.y+(above?-1:1)*.6*SP;
+    const x1=n.x+HW*.8,x2=m.x+HW*.2,c=Math.min(.8*SP,(x2-x1)*.25)*(above?-1:1),md=.22*SP*(above?-1:1),xm=(x1+x2)/2;
+    riff+=nt(x2,`<path d="M${f2(x1)} ${f2(y)}Q${f2(xm)} ${f2(y+c*2)} ${f2(x2)} ${f2(y)}Q${f2(xm)} ${f2(y+c*2-md*2)} ${f2(x1)} ${f2(y)}Z" fill="${INK}"/>`)}
+});
+riff+=`<text x="${X0}" y="${SB+44}" font-size="12" font-weight="600" fill="${GREY}">Chorus hook</text>`;
+riff+=`<line id="ph" x1="0" x2="0" y1="8" y2="${SB+30}" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/>`;
 rs.innerHTML=riff;
 const nts=[...rs.querySelectorAll('.nt')],ph=$('#ph');
 function rRiffs(p){
-  const x=lerp(TX-6,TX+3*BW+6,seg(p,.08,.86));
+  const x=lerp(TTX-6,END+6,seg(p,.08,.86));
   ph.setAttribute('transform',`translate(${x} 0)`);ph.setAttribute('opacity',p>=.9?1-seg(p,.9,.96):1);
   nts.forEach(n=>n.setAttribute('opacity',clamp((x-+n.dataset.x+4)/14)));
 }
@@ -223,14 +324,90 @@ const REST={open:0,scatter:1,chords:.4,voice:1,rhymes:1,riffs:1,key:.5,devices:1
 const scenes=$$('[data-scene]'),nav=$('#nav'),tones=$$('[data-tone]');
 function update(){
   const vh=innerHeight;
-  scenes.forEach(s=>{const k=s.dataset.scene;if(RM){R[k](REST[k]);return}const r=s.getBoundingClientRect();if(r.bottom<-vh||r.top>vh*2)return;R[k](clamp(-r.top/(r.height-vh)))});
+  const off=glideY===null?0:glideY-scrollY;   /* Safari: see glideY below */
+  scenes.forEach(s=>{const k=s.dataset.scene;if(RM){R[k](REST[k]);return}const r=s.getBoundingClientRect();if(r.bottom<-vh||r.top>vh*2)return;R[k](clamp((off-r.top)/(r.height-vh)))});
   let dark=false;const o=open.getBoundingClientRect();
   if(o.bottom>30)dark=heroDark;else for(const t of tones){const r=t.getBoundingClientRect();if(r.top<=30&&r.bottom>30){dark=t.dataset.tone==='dark';break}}
   nav.classList.toggle('onDark',dark);nav.classList.toggle('solid',o.bottom<=30||!heroDark);
 }
 let ticking=false;
-const onScroll=()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking=false;update()})}};
+const onScroll=()=>{if(scrollAnim)return;if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking=false;update()})}};
 addEventListener('scroll',onScroll,{passive:true});
 addEventListener('resize',()=>{fitAll();update()});
+document.fonts.ready.then(()=>{stackFrags();update()});
+
+/* ---------- stepped scrolling: every gesture glides to exactly one next or previous stop ----------
+   Ported from timesakeapp.com. A wheel, trackpad, touch or key gesture of any size moves one stop.
+   A pause (> 200 ms), a change of direction or a sudden surge counts as a new gesture, and a reverse
+   swipe mid-glide turns around at once. Reduce Motion keeps ordinary scrolling (the page is unpinned). */
+let scrollAnim=null,glideY=null;
+/* During a glide the scenes follow the glide's exact position (glideY), not scrollY: Safari rounds scrolling
+   to whole pixels, so at the slow start and end of a glide scrollY moves in uneven 0/1/2px steps and the
+   animation stutters. The sticky stages still follow the real scrollY, so they stay perfectly still. */
+const maxY=()=>document.documentElement.scrollHeight-innerHeight;
+function goTo(y,d,fn){scrollAnim={fn:fn||io3,y0:scrollY,y1:Math.max(0,Math.min(y,maxY())),t0:performance.now(),dur:d*1000};requestAnimationFrame(glide)}
+function glide(now){
+  const a=scrollAnim;if(!a)return;
+  const k=clamp((now-a.t0)/a.dur),y=lerp(a.y0,a.y1,a.fn(k));
+  scrollTo(0,y);glideY=Math.abs(scrollY-y)<1.5?y:null;
+  if(k>=1){scrollAnim=null;glideY=null}
+  update();
+  if(scrollAnim===a)requestAnimationFrame(glide);
+}
+const OPEN_GLIDE=3.2;   /* the midnight screen closing into the icon: slow and soft */
+/* Stops: [scene, progress, glide seconds, easing]. Each scene stops where its picture is finished;
+   chords and key also stop halfway, on their REST pictures, before the second half plays. */
+const STOPS=[['open',0,1.4],['open',1,OPEN_GLIDE,soft],['scatter',1,2],['chords',.4,1.8],['chords',1,1.6],['voice',1,2],['rhymes',1,1.8],['riffs',1,2.2],['key',.5,1.8],['key',1,1.6],['devices',1,2]];
+function stops(){
+  const vh=innerHeight,max=maxY(),out=[];
+  for(const [k,p,d,fn] of STOPS){const el=$(`[data-scene="${k}"]`);out.push({y:el.offsetTop+(el.offsetHeight-vh)*p,d,fn})}
+  for(const el of [$('#promise'),$('#cta')]){const top=el.offsetTop,h=el.offsetHeight;out.push({y:h<=vh?top-(vh-h)/2:top,d:1.2})}
+  out.push({y:max,d:1.2});
+  return out.map(o=>({...o,y:Math.round(Math.max(0,Math.min(max,o.y)))})).sort((a,b)=>a.y-b.y).filter((o,i,a)=>!i||o.y-a[i-1].y>30);
+}
+let animDir=0;
+function step(dir){
+  const st=stops(),cur=glideY??scrollY;
+  const here=st.reduce((b,o)=>Math.abs(o.y-cur)<Math.abs(b.y-cur)?o:b,st[0]);
+  const target=dir>0?st.find(o=>o.y>cur+4):[...st].reverse().find(o=>o.y<cur-4);
+  /* going back replays the glide that brought you here, at the same pace */
+  if(target){goTo(target.y,dir>0?target.d:here.d,dir>0?target.fn:here.fn);animDir=dir}
+}
+if(!RM){
+  let lastWheel=0,lastAbs=0,gDir=0,consumed=false,ty=null;
+  addEventListener('wheel',e=>{
+    if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+    e.preventDefault();
+    const now=performance.now(),gap=now-lastWheel,d=Math.sign(e.deltaY),m=Math.abs(e.deltaY);
+    lastWheel=now;
+    if(m<1)return;
+    const fresh=gap>200||d!==gDir||(m>lastAbs*2&&m>15);   /* a new gesture */
+    lastAbs=m;
+    if(scrollAnim){if(d!==animDir){step(d);gDir=d;consumed=true}return}   /* reverse mid-glide */
+    if(consumed&&!fresh)return;
+    step(d);gDir=d;consumed=true;
+  },{passive:false});
+  addEventListener('touchstart',e=>{ty=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
+  /* the glide starts once the finger has moved 24px, not on lift-off, so the page answers straight away */
+  addEventListener('touchmove',e=>{if(ty===null)return;e.preventDefault();const dy=ty-e.touches[0].clientY,d=dy>0?1:-1;
+    if(Math.abs(dy)>24){ty=null;if(!scrollAnim||d!==animDir)step(d)}},{passive:false});
+  addEventListener('touchend',()=>{ty=null},{passive:true});
+  addEventListener('keydown',e=>{
+    if(e.target.closest('input,textarea,select'))return;
+    let d=0;const k=e.key;
+    if(k==='ArrowDown'||k==='PageDown'||(k===' '&&!e.shiftKey))d=1;
+    if(k==='ArrowUp'||k==='PageUp'||(k===' '&&e.shiftKey))d=-1;
+    if(k==='Home'){e.preventDefault();goTo(0,1.6);return}
+    if(k==='End'){e.preventDefault();goTo(1e7,1.6);return}
+    if(!d||(k===' '&&e.target.closest('button,a,[role=button]')))return;
+    e.preventDefault();if(!scrollAnim)step(d);
+  });
+  /* in-page links glide to the first stop in their section */
+  $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+    const el=$(a.getAttribute('href'));if(!el)return;e.preventDefault();
+    const top=el===$('#top')?0:el.offsetTop,t=stops().find(o=>o.y>=top-4);
+    goTo(t?t.y:top,1.6);
+  }));
+}
 fitAll();update();playTurn();
 }

@@ -93,7 +93,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #8EA2DB;outline-offset:3p
 /* key */
 #keyfig{display:flex;flex-direction:column;justify-content:center;gap:28px}
 #keyLab{font-size:15px;color:var(--softd);min-height:1.6em;text-align:center}
-.reels{display:flex;justify-content:center;gap:clamp(14px,3vw,36px);font:600 clamp(30px,4.4vw,56px)/1 Inter,sans-serif}
+.reels{display:flex;justify-content:center;gap:clamp(14px,3vw,36px);font:600 clamp(26px,3.4vw,44px)/1 Inter,sans-serif}
 .slot{height:1.25em;overflow:hidden}
 .reel{display:flex;flex-direction:column;will-change:transform}
 .reel span{height:1.25em;line-height:1.25em;text-align:center}
