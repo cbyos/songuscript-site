@@ -134,7 +134,7 @@ const PERFECT=['train','lane','chain','remain','explain','refrain','stain','camp
 $('#perfect').innerHTML=PERFECT.map(w=>`<span class="chip">${w}</span>`).join('');
 $('#near').innerHTML=NEAR.map(w=>`<span class="chip">${w}</span>`).join('');
 const chips=$$('.chip');
-function rRhymes(p){chips.forEach((c,i)=>{const k=eo3(seg(p,.08+i*.035,.15+i*.035));c.style.opacity=k;c.style.transform=`translateY(${10*(1-k)}px) scale(${.9+.1*k})`})}
+function rRhymes(p){chips.forEach((c,i)=>{const t=.08+i*.035+(i>=PERFECT.length?.08:0),k=eo3(seg(p,t,t+.07));c.style.opacity=k;c.style.transform=`translateY(${10*(1-k)}px) scale(${.9+.1*k})`})}
 
 /* ---------- 6. RIFFS ---------- */
 /* The intro riff (tab, with its rhythm) and the chorus hook (treble staff), engraved the way the app draws them
@@ -320,7 +320,7 @@ const fitObs=new ResizeObserver(fitAll);fits.forEach(f=>fitObs.observe(f));
 
 /* ---------- scroll engine: each pinned scene gets progress 0..1 ---------- */
 const R={open:rOpen,scatter:rScatter,chords:rChords,voice:rVoice,rhymes:rRhymes,riffs:rRiffs,key:rKey,devices:rDevices};
-const REST={open:0,scatter:1,chords:.4,voice:1,rhymes:1,riffs:1,key:.5,devices:1};
+const REST={open:0,scatter:1,chords:.5,voice:1,rhymes:1,riffs:1,key:.5,devices:1};
 const scenes=$$('[data-scene]'),nav=$('#nav'),tones=$$('[data-tone]');
 function update(){
   const vh=innerHeight;
@@ -355,12 +355,23 @@ function glide(now){
   if(scrollAnim===a)requestAnimationFrame(glide);
 }
 const OPEN_GLIDE=3.2;   /* the midnight screen closing into the icon: slow and soft */
-/* Stops: [scene, progress, glide seconds, easing]. Each scene stops where its picture is finished;
-   chords and key also stop halfway, on their REST pictures, before the second half plays. */
-const STOPS=[['open',0,1.4],['open',1,OPEN_GLIDE,soft],['scatter',1,2],['chords',.4,1.8],['chords',1,1.6],['voice',1,2],['rhymes',1,1.8],['riffs',1,2.2],['key',.5,1.8],['key',1,1.6],['devices',1,2]];
+/* Stops: each scene's stages, as [progress, glide seconds, easing]. One swipe brings a scene in (p 0: its
+   heading and starting picture), and each further swipe plays one stage of its animation, so nothing
+   flies past. The progress values sit at the boundaries between stages in each scene's render(p). */
+const ARRIVE=1.2;
+const STAGES={
+  open:[[0,1.4],[1,OPEN_GLIDE,soft]],                          /* hero → the app icon and wordmark */
+  scatter:[[0,ARRIVE],[1,2.6,soft]],                           /* scraps gather into the document */
+  chords:[[0,ARRIVE],[.5,2.2,soft],[1,1.8,soft]],              /* chords drop in → the sheet narrows to iPhone */
+  voice:[[0,ARRIVE],[.58,3.2,soft],[.74,1.4,soft],[1,1.6,soft]],  /* recording → filed as Take 1 → Take 2 */
+  rhymes:[[0,ARRIVE],[.42,2,soft],[1,2,soft]],                 /* perfect rhymes → near rhymes */
+  riffs:[[0,ARRIVE],[1,3.6,soft]],                             /* the playhead writes the riff and the hook */
+  key:[[0,ARRIVE],[.5,1.6,soft],[.69,1.4,soft],[1,1.6,soft]],  /* G → A → capo on → G shapes */
+  devices:[[0,ARRIVE],[.42,1.8,soft],[1,2.2,soft]],            /* the iPhone fills → syncs to iPad and Mac */
+};
 function stops(){
   const vh=innerHeight,max=maxY(),out=[];
-  for(const [k,p,d,fn] of STOPS){const el=$(`[data-scene="${k}"]`);out.push({y:el.offsetTop+(el.offsetHeight-vh)*p,d,fn})}
+  for(const [k,st] of Object.entries(STAGES)){const el=$(`[data-scene="${k}"]`);for(const [p,d,fn] of st)out.push({y:el.offsetTop+(el.offsetHeight-vh)*p,d,fn})}
   for(const el of [$('#promise'),$('#cta')]){const top=el.offsetTop,h=el.offsetHeight;out.push({y:h<=vh?top-(vh-h)/2:top,d:1.2})}
   out.push({y:max,d:1.2});
   return out.map(o=>({...o,y:Math.round(Math.max(0,Math.min(max,o.y)))})).sort((a,b)=>a.y-b.y).filter((o,i,a)=>!i||o.y-a[i-1].y>30);
