@@ -96,17 +96,17 @@ const HOOK=[[['D5',8],['D5',8],['B4',4],['A4',8],['G4',8],['A4',4,'t']],
 
 /* tab: six strings, TAB down the left, fret numbers knocked out of the lines. Sizes are the app's at a
    13px string gap, scaled by k. nt(x, markup) wraps each note so the riff's playhead can reveal it. */
-function engraveTab({X0,END,TTX,TY,SG,bars,bg,final,nt=plain}){
+function engraveTab({X0,END,TTX,TY,SG,bars,from=0,bg,final,nt=plain}){
   const k=SG/13,TBW=(END-TTX)/bars,TB=TY+5*SG,PAD=12*k,CW=(TBW-2*PAD)/8;
-  const cx=(b,c)=>TTX+b*TBW+PAD+c*CW+CW/2,sy=s=>TY+s*SG;
+  const cx=(b,c)=>TTX+(b-from)*TBW+PAD+c*CW+CW/2,sy=s=>TY+s*SG;
   let g='';
   for(let s=0;s<6;s++)g+=line(X0,sy(s),END,sy(s),'stroke-opacity=".45"');
   for(let b=0;b<bars;b++){const x=b?TTX+b*TBW:X0;g+=line(x,TY,x,TB,'stroke-opacity=".6"')}
   g+=final?line(END-4.5*k,TY,END-4.5*k,TB,'stroke-opacity=".6"')+line(END-1.25*k,TY,END-1.25*k,TB,`stroke-width="${f2(2.5*k)}"`)
     :line(END-.5,TY,END-.5,TB,'stroke-opacity=".6"');
   ['T','A','B'].forEach((l,i)=>{const y=TY+5*SG/3*(i+.5);g+=`<rect x="${f2(X0+9*k)}" y="${f2(y-6*k)}" width="${f2(12*k)}" height="${f2(12*k)}" fill="${bg}"/><text x="${f2(X0+15*k)}" y="${f2(y+4.7*k)}" font-size="${f2(13*k)}" font-weight="700" text-anchor="middle" fill="${INK}">${l}</text>`});
-  g+=RIFF.filter(n=>n[0]<bars).map(([b,c,s,f])=>nt(cx(b,c),`<rect x="${f2(cx(b,c)-6*k)}" y="${f2(sy(s)-7.5*k)}" width="${f2(12*k)}" height="${f2(15*k)}" fill="${bg}"/><text x="${f2(cx(b,c))}" y="${f2(sy(s)+4.5*k)}" font-size="${f2(12.5*k)}" font-weight="600" text-anchor="middle" fill="${INK}" style="font-variant-numeric:tabular-nums">${f}</text>`)).join('');
-  return {g,cx,sy,CW,TB,k};
+  g+=RIFF.filter(n=>n[0]>=from&&n[0]<from+bars).map(([b,c,s,f])=>nt(cx(b,c),`<rect x="${f2(cx(b,c)-6*k)}" y="${f2(sy(s)-7.5*k)}" width="${f2(12*k)}" height="${f2(15*k)}" fill="${bg}"/><text x="${f2(cx(b,c))}" y="${f2(sy(s)+4.5*k)}" font-size="${f2(12.5*k)}" font-weight="600" text-anchor="middle" fill="${INK}" style="font-variant-numeric:tabular-nums">${f}</text>`)).join('');
+  return {g,cx,sy,CW,TB,TY,k};
 }
 const tmark=(x,y,t,k=1)=>`<text x="${f2(x)}" y="${f2(y)}" font-size="${f2(9.5*k)}" font-weight="600" text-anchor="middle" fill="${INK}">${t}</text>`;
 /* hammer-on and pull-off: an arc over the two notes with H or P */
@@ -115,7 +115,7 @@ const slur=(T,b,c0,c1,s,l,nt=plain)=>{const a=T.cx(b,c0),z=T.cx(b,c1),y=T.sy(s)-
 
 /* staff: treble clef, the song's key (G: F♯) and 4/4, spaced and beamed the way the app does it.
    SP is the staff space and SB the bottom line; the first bar starts at STX. */
-function engraveStaff({X0,END,STX,SP,SB,bars,final,nt=plain}){
+function engraveStaff({X0,END,STX,SP,SB,bars,final,timeSig=true,nt=plain}){
   const k=SP/11,ST=SB-4*SP,SBW=(END-STX)/bars.length,yPos=p=>SB-p*SP/2,HW=1.18*SP,STH=.12*SP;
   const POS={'F#4':1,G4:2,A4:3,B4:4,'C#5':5,D5:6,E5:7},TICKS={2:96,4:48,8:24,16:12};
   let g='';
@@ -125,7 +125,7 @@ function engraveStaff({X0,END,STX,SP,SB,bars,final,nt=plain}){
     :line(END-.8*k,ST,END-.8*k,SB,`stroke-opacity=".7" stroke-width="${f2(1.6*k)}"`);
   g+=use('gClef',X0+5*k,yPos(2),SP);
   const KX=X0+5*k+(2.7+.8)*SP;g+=use('sharp',KX,yPos(8),SP);
-  const TSX=KX+(1+.6)*SP;g+=use('timeSig4',TSX,yPos(6),SP)+use('timeSig4',TSX,yPos(2),SP);
+  const TSX=KX+(1+.6)*SP;if(timeSig)g+=use('timeSig4',TSX,yPos(6),SP)+use('timeSig4',TSX,yPos(2),SP);
   const notes=[];
   bars.forEach((bar,b)=>{
     /* natural spacing (app: 1.6 + 1.3·√(ticks/48) spaces, +0.6 if dotted), scaled to fill the bar */
@@ -211,40 +211,53 @@ function rScatter(p){
 /* ---------- 3. CHORDS ---------- */
 const VERSE=['I [G]left the porch light [Em7]on for you','Though the [Cadd9]street’s been quiet since Ju[D]ly','Your [G]jacket’s hanging [Em7]by the door','Like it’s [Cadd9]waiting for a reason [D]why'];
 $('#verse').innerHTML=VERSE.map(l=>`<div class="ly">${lyric(l)}</div>`).join('');
-const chEls=$$('#verse .ch'),sheet=$('#sheet'),chordFig=$('#chordFig'),dev=$('#dev');
+const chEls=$$('#verse .ch'),chordBox=$('#chordBox'),chordFit=chordBox.parentElement;
+const device=$('#device'),bezel=$('#bezel'),sheet=$('#sheet'),island=$('#island'),stand=$('#stand');
+/* phones get the narrow layouts (the chords iMac, the riff over two systems each) */
+const NARROW=matchMedia('(max-width:600px)');
 function rChords(p){
   chEls.forEach((c,i)=>{const k=eo3(seg(p,.06+i*.045,.13+i*.045));c.style.opacity=k;c.style.transform=`translateY(${-16*(1-k)}px)`});
-  const cw=chordFig.clientWidth,n=io3(seg(p,.58,.86));
-  sheet.style.width=lerp(cw,Math.max(270,Math.min(cw*.55,360)),n)+'px';
-  dev.textContent=n>.5?'On your iPhone':'On your Mac';
+  /* the iMac (screen 16:9, chin and stand) turns into an iPhone (rim, bezel, Dynamic Island) */
+  const nw=NARROW.matches,W=nw?440:640,n=io3(seg(p,.58,.86)),L=(a,b)=>lerp(a,b,n),px=v=>v.toFixed(2)+'px';
+  if(+chordFit.dataset.w!==W){chordFit.dataset.w=W;chordBox.style.width=W+'px';fitAll()}
+  const mw=W-24;
+  device.style.width=px(L(mw,250));device.style.borderRadius=px(L(14,44));
+  device.style.padding=`${px(L(0,4))} ${px(L(0,4))} ${px(L(38,4))}`;
+  bezel.style.padding=px(L(12,10));bezel.style.borderRadius=px(L(0,40));
+  sheet.style.borderRadius=px(L(2,31));
+  sheet.style.padding=`${px(L(nw?16:24,46))} ${px(L(nw?18:28,16))} ${px(L(nw?12:18,16))}`;
+  sheet.style.minHeight=px(L((mw-24)*.5625,492));
+  sheet.style.fontSize=px(L(nw?15:21,15));
+  island.style.opacity=seg(n,.45,.9);
+  stand.style.opacity=1-seg(n,0,.4);stand.style.height=px(70*(1-seg(n,0,.6)));
 }
 
 /* ---------- 4. VOICE ---------- */
 const vs=$('#voiceSvg');
 const BARS=44;
 vs.innerHTML=`
-<rect x="10" y="10" width="500" height="300" rx="20" fill="#FFFAF1"/>
+<rect x="10" y="10" width="500" height="398" rx="20" fill="#FFFAF1"/>
 <text x="34" y="48" font-size="14" font-weight="600" fill="#5B6378">Chorus</text>
 <g id="recBtn"><circle cx="476" cy="43" r="15" fill="none" stroke="#DAD3C6" stroke-width="2"/><circle cx="476" cy="43" r="7" fill="#E5484D"/></g>
-<foreignObject x="34" y="58" width="460" height="120"><div xmlns="http://www.w3.org/1999/xhtml" class="ly" style="font-size:19px;color:#1F2A44">${lyric('[G]Paper lanterns [D/F#]in the rain')}<br>${lyric('[Em7]Burning bright and [Cadd9]fading all the same')}</div></foreignObject>
-<line x1="34" x2="486" y1="196" y2="196" stroke="#DAD3C6"/>
-<text x="34" y="222" font-size="12" font-weight="600" fill="#5B6378">Voice notes</text>
-<g id="take1" opacity="0"><rect x="34" y="236" width="216" height="52" rx="12" fill="#F3EBDD"/><path d="M52 252 l11 10 -11 10z" fill="#1F2A44"/><text x="76" y="259" font-size="15" font-weight="600" fill="#1F2A44">Take 1</text><text x="76" y="278" font-size="13" fill="#5B6378">0:34</text></g>
-<g id="take2" opacity="0"><rect x="262" y="236" width="216" height="52" rx="12" fill="#F3EBDD"/><path d="M280 252 l11 10 -11 10z" fill="#1F2A44"/><text x="304" y="259" font-size="15" font-weight="600" fill="#1F2A44">Take 2</text><text x="304" y="278" font-size="13" fill="#5B6378">0:41</text></g>
-<g id="recBar"><rect x="10" y="332" width="500" height="84" rx="20" fill="#1F2A44"/>
-<circle cx="40" cy="358" r="6" fill="#E5484D"/><text x="54" y="363" font-size="14" font-weight="600" fill="#F3EBDD">Recording to Chorus</text>
-<text id="recT" x="400" y="363" font-size="14" fill="#AEB3C2" text-anchor="end" style="font-variant-numeric:tabular-nums">0:00</text>
-<rect x="420" y="344" width="72" height="28" rx="14" fill="#F3EBDD"/><text x="456" y="363" font-size="13" font-weight="700" fill="#1F2A44" text-anchor="middle">Stop</text>
-${Array.from({length:BARS},(_,i)=>{const h=4+Math.abs(Math.sin(i*1.3)*14+Math.sin(i*.37)*9);return `<rect class="wb" x="${34+i*10.4}" y="${396-h/2}" width="5" height="${h}" rx="2.5" fill="#F3EBDD" opacity=".15"/>`}).join('')}</g>`;
+<foreignObject x="34" y="58" width="460" height="226"><div xmlns="http://www.w3.org/1999/xhtml" class="ly" style="font-size:19px;color:#1F2A44">${['[G]Paper lanterns [D/F#]in the rain','[Em7]Burning bright and [Cadd9]fading all the same','I keep [G]lighting them for [D/F#]you','[Em7]Paper lanterns [Cadd9]in the rain [D]'].map(lyric).join('<br>')}</div></foreignObject>
+<line x1="34" x2="486" y1="294" y2="294" stroke="#DAD3C6"/>
+<text x="34" y="320" font-size="12" font-weight="600" fill="#5B6378">Voice notes</text>
+<g id="take1" opacity="0"><rect x="34" y="334" width="216" height="52" rx="12" fill="#F3EBDD"/><path d="M52 350 l11 10 -11 10z" fill="#1F2A44"/><text x="76" y="357" font-size="15" font-weight="600" fill="#1F2A44">Take 1</text><text x="76" y="376" font-size="13" fill="#5B6378">0:34</text></g>
+<g id="take2" opacity="0"><rect x="262" y="334" width="216" height="52" rx="12" fill="#F3EBDD"/><path d="M280 350 l11 10 -11 10z" fill="#1F2A44"/><text x="304" y="357" font-size="15" font-weight="600" fill="#1F2A44">Take 2</text><text x="304" y="376" font-size="13" fill="#5B6378">0:41</text></g>
+<g id="recBar"><rect x="10" y="432" width="500" height="84" rx="20" fill="#1F2A44"/>
+<circle cx="40" cy="458" r="6" fill="#E5484D"/><text x="54" y="463" font-size="14" font-weight="600" fill="#F3EBDD">Recording to Chorus</text>
+<text id="recT" x="400" y="463" font-size="14" fill="#AEB3C2" text-anchor="end" style="font-variant-numeric:tabular-nums">0:00</text>
+<rect x="420" y="444" width="72" height="28" rx="14" fill="#F3EBDD"/><text x="456" y="463" font-size="13" font-weight="700" fill="#1F2A44" text-anchor="middle">Stop</text>
+${Array.from({length:BARS},(_,i)=>{const h=4+Math.abs(Math.sin(i*1.3)*14+Math.sin(i*.37)*9);return `<rect class="wb" x="${34+i*10.4}" y="${496-h/2}" width="5" height="${h}" rx="2.5" fill="#F3EBDD" opacity=".15"/>`}).join('')}</g>`;
 const wbs=[...vs.querySelectorAll('.wb')],recT=$('#recT'),recBar=$('#recBar'),take1=$('#take1'),take2=$('#take2'),recBtn=$('#recBtn');
 function rVoice(p){
-  const r=seg(p,.08,.56),on=Math.floor(r*BARS);
+  const r=seg(p,.06,.44),on=Math.floor(r*BARS);   /* record, then hold at 0:34 before the recorder goes */
   wbs.forEach((b,i)=>b.setAttribute('opacity',i<on?.95:.15));
   const s=Math.round(r*34);recT.textContent=`0:${String(s).padStart(2,'0')}`;
   recBar.setAttribute('opacity',1-seg(p,.6,.68));
   recBar.setAttribute('transform',`translate(0 ${seg(p,.6,.68)*20})`);
   take1.setAttribute('opacity',seg(p,.68,.78));take2.setAttribute('opacity',seg(p,.82,.92));
-  recBtn.setAttribute('opacity',1-.65*Math.min(seg(p,.04,.08),1-seg(p,.56,.6)));
+  recBtn.setAttribute('opacity',1-.65*Math.min(seg(p,.03,.06),1-seg(p,.58,.62)));
 }
 
 /* ---------- 5. RHYMES ---------- */
@@ -266,38 +279,69 @@ function rRhymes(p){
 }
 
 /* ---------- 6. RIFFS ---------- */
-const rs=$('#riffSvg');
-const X0=14,END=546,TY=40,SG=13;
-const nt=(x,inner)=>`<g class="nt" data-x="${f2(x)}">${inner}</g>`;
-const T=engraveTab({X0,END,TTX:42,TY,SG,bars:3,bg:BG,final:true,nt}),{cx,sy,CW,TB}=T;
-let riff=T.g+slur(T,0,5,6,2,'H',nt)+slur(T,2,2,3,1,'P',nt);
-/* slide up: a rising line between the two notes */
-riff+=nt(cx(2,1),line(cx(2,0)+5,sy(0)+4.5,cx(2,1)-5,sy(0)-4.5));
-const ABOVE=TY-14;
-/* palm mute: one P.M. with a dashed line to the last muted note */
-{const x=cx(1,0),e=cx(1,1)+CW/2-2;riff+=nt(x,tmark(x,ABOVE+3.5,'P.M.')+line(x+14,ABOVE,e,ABOVE,'stroke-dasharray="3 3"')+line(e,ABOVE-3,e,ABOVE+3))}
-/* bend: a curved arrow from the note to just above the tab, and how far it bends */
-{const x=cx(2,4),s0=[x+5,sy(2)],pk=[x+4+CW*.35,TY-3];
-  riff+=nt(x,`<path d="M${f2(s0[0])} ${s0[1]}Q${f2(pk[0])} ${s0[1]} ${f2(pk[0])} ${pk[1]}" fill="none" stroke="${INK}"/><path d="M${f2(pk[0])} ${pk[1]-1}l-3 5h6z" fill="${INK}"/>${tmark(pk[0],TY-8,'full')}`)}
-/* vibrato: a wave above the note */
-{const x=cx(2,6),w=CW*1.5/6;let d=`M${f2(x-CW*.3)} ${ABOVE}`;for(let i=0;i<6;i++)d+=`q${f2(w/2)} ${i%2?3.5:-3.5} ${f2(w)} 0`;riff+=nt(x,`<path d="${d}" fill="none" stroke="${INK}"/>`)}
-/* rhythm under the tab: a stem per note, eighths beamed in pairs by beat */
+/* Wide screens: the riff and the hook on one line each, under one playhead. Phones: each over two systems
+   (two bars, then one), so the notation is drawn bigger, and the playhead runs through each system in turn. */
+const rs=$('#riffSvg'),riffBox=rs.parentElement,riffFit=riffBox.parentElement;
+/* the riff's rhythm: [bar, column, 1 = eighth or 2 = quarter] */
 const RHY=[[0,0,2],[0,2,1],[0,3,1],[0,4,1],[0,5,1],[0,6,1],[0,7,1],[1,0,1],[1,1,1],[1,2,1],[1,3,1],[1,4,1],[1,5,1],[1,6,2],[2,0,1],[2,1,1],[2,2,1],[2,3,1],[2,4,2],[2,6,2]];
-const RT=TB+SG*.7,RB=RT+SG*2,BT=Math.max(SG*.22,2);
-riff+=RHY.map(([b,c])=>nt(cx(b,c),line(cx(b,c),RT,cx(b,c),RB,'stroke-width="1.2"'))).join('');
-RHY.forEach(([b,c,d],i)=>{const n=RHY[i+1];if(d===1&&c%2===0&&n&&n[0]===b&&n[1]===c+1&&n[2]===1)
-  riff+=nt(cx(b,c+1),`<rect x="${f2(cx(b,c)-.6)}" y="${f2(RB-BT)}" width="${f2(CW+1.2)}" height="${f2(BT)}" fill="${INK}"/>`)});
-riff+=`<text x="${X0}" y="${f2(RB+30)}" font-size="12" font-weight="600" fill="${GREY}">Intro riff</text>`;
-const SB=262;
-riff+=engraveStaff({X0,END,STX:107,SP:11,SB,bars:HOOK,final:true,nt});
-riff+=`<text x="${X0}" y="${SB+44}" font-size="12" font-weight="600" fill="${GREY}">Chorus hook</text>`;
-riff+=`<line id="ph" x1="0" x2="0" y1="8" y2="${SB+30}" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/>`;
-rs.innerHTML=riff;
-const nts=[...rs.querySelectorAll('.nt')],ph=$('#ph');
+const label=(x,y,t)=>`<text x="${x}" y="${f2(y)}" font-size="12" font-weight="600" fill="${GREY}">${t}</text>`;
+/* one tab system with its techniques and rhythm; o.from and o.bars say which bars it holds */
+function riffTab(o,nt){
+  const SG=13,T=engraveTab({...o,SG,bg:BG,nt}),{cx,sy,CW,TB,TY}=T,has=b=>b>=o.from&&b<o.from+o.bars,ABOVE=TY-14;
+  let g=T.g;
+  if(has(0))g+=slur(T,0,5,6,2,'H',nt);
+  /* palm mute: one P.M. with a dashed line to the last muted note */
+  if(has(1)){const x=cx(1,0),e=cx(1,1)+CW/2-2;g+=nt(x,tmark(x,ABOVE+3.5,'P.M.')+line(x+14,ABOVE,e,ABOVE,'stroke-dasharray="3 3"')+line(e,ABOVE-3,e,ABOVE+3))}
+  if(has(2)){
+    g+=slur(T,2,2,3,1,'P',nt);
+    /* slide up: a rising line between the two notes */
+    g+=nt(cx(2,1),line(cx(2,0)+5,sy(0)+4.5,cx(2,1)-5,sy(0)-4.5));
+    /* bend: a curved arrow from the note to just above the tab, and how far it bends */
+    {const x=cx(2,4),s0=[x+5,sy(2)],pk=[x+4+CW*.35,TY-3];
+      g+=nt(x,`<path d="M${f2(s0[0])} ${s0[1]}Q${f2(pk[0])} ${s0[1]} ${f2(pk[0])} ${pk[1]}" fill="none" stroke="${INK}"/><path d="M${f2(pk[0])} ${pk[1]-1}l-3 5h6z" fill="${INK}"/>${tmark(pk[0],TY-8,'full')}`)}
+    /* vibrato: a wave above the note */
+    {const x=cx(2,6),w=CW*1.5/6;let d=`M${f2(x-CW*.3)} ${ABOVE}`;for(let i=0;i<6;i++)d+=`q${f2(w/2)} ${i%2?3.5:-3.5} ${f2(w)} 0`;g+=nt(x,`<path d="${d}" fill="none" stroke="${INK}"/>`)}
+  }
+  /* rhythm under the tab: a stem per note, eighths beamed in pairs by beat */
+  const RT=TB+SG*.7,RB=RT+SG*2,BT=Math.max(SG*.22,2),rhy=RHY.filter(r=>has(r[0]));
+  g+=rhy.map(([b,c])=>nt(cx(b,c),line(cx(b,c),RT,cx(b,c),RB,'stroke-width="1.2"'))).join('');
+  rhy.forEach(([b,c,d],i)=>{const n=rhy[i+1];if(d===1&&c%2===0&&n&&n[0]===b&&n[1]===c+1&&n[2]===1)
+    g+=nt(cx(b,c+1),`<rect x="${f2(cx(b,c)-.6)}" y="${f2(RB-BT)}" width="${f2(CW+1.2)}" height="${f2(BT)}" fill="${INK}"/>`)});
+  return {g,RB};
+}
+let lanes=[],nts=[],ph=null,riffMode='';
+function buildRiff(){
+  const phone=NARROW.matches;if(riffMode===(phone?'p':'w'))return;riffMode=phone?'p':'w';
+  const L=i=>(x,inner)=>`<g class="nt" data-x="${f2(x)}" data-l="${i}">${inner}</g>`;
+  let g='',W,H,y0;
+  if(!phone){
+    W=560;H=304;y0=12;
+    const t=riffTab({X0:14,END:546,TTX:42,TY:40,from:0,bars:3,final:true},L(0)),SB=262;
+    g+=t.g+label(14,t.RB+30,'Intro riff');
+    g+=engraveStaff({X0:14,END:546,STX:107,SP:11,SB,bars:HOOK,final:true,nt:L(0)})+label(14,SB+44,'Chorus hook');
+    lanes=[{x0:36,x1:552,y0:20,y1:SB+30}];
+  }else{
+    W=360;H=552;y0=0;
+    const t1=riffTab({X0:4,END:356,TTX:32,TY:40,from:0,bars:2},L(0)),t2=riffTab({X0:4,END:194,TTX:32,TY:190,from:2,bars:1,final:true},L(1)),SB1=400,SB2=500;
+    g+=t1.g+t2.g+label(4,t2.RB+26,'Intro riff');
+    g+=engraveStaff({X0:4,END:356,STX:97,SP:11,SB:SB1,bars:HOOK.slice(0,2),nt:L(2)});
+    g+=engraveStaff({X0:4,END:198,STX:68,SP:11,SB:SB2,bars:HOOK.slice(2),final:true,timeSig:false,nt:L(3)})+label(4,SB2+40,'Chorus hook');
+    lanes=[{x0:26,x1:362,y0:14,y1:t1.RB+8},{x0:26,x1:200,y0:164,y1:t2.RB+8},{x0:91,x1:362,y0:SB1-70,y1:SB1+22},{x0:62,x1:204,y0:SB2-74,y1:SB2+22}];
+  }
+  g+=`<line id="ph" x1="0" x2="0" y1="0" y2="0" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/>`;
+  rs.setAttribute('viewBox',`0 ${y0} ${W} ${H}`);rs.setAttribute('width',W);rs.setAttribute('height',H);
+  riffBox.style.width=W+'px';riffBox.style.height=H+'px';riffFit.dataset.w=W;riffFit.dataset.h=H;
+  rs.innerHTML=g;nts=[...rs.querySelectorAll('.nt')];ph=$('#ph');
+}
+buildRiff();
 function rRiffs(p){
-  const x=lerp(36,END+6,seg(p,.08,.86));
-  ph.setAttribute('transform',`translate(${x} 0)`);ph.setAttribute('opacity',p>=.9?1-seg(p,.9,.96):1);
-  nts.forEach(n=>n.setAttribute('opacity',clamp((x-+n.dataset.x+4)/14)));
+  /* the playhead runs each lane (system) in turn; notes appear as it passes them */
+  let pos=seg(p,.08,.86)*lanes.reduce((a,l)=>a+l.x1-l.x0,0),li=0;
+  while(li<lanes.length-1&&pos>lanes[li].x1-lanes[li].x0){pos-=lanes[li].x1-lanes[li].x0;li++}
+  const l=lanes[li],x=f2(l.x0+Math.min(pos,l.x1-l.x0));
+  ph.setAttribute('x1',x);ph.setAttribute('x2',x);ph.setAttribute('y1',l.y0);ph.setAttribute('y2',l.y1);
+  ph.setAttribute('opacity',p>=.9?1-seg(p,.9,.96):1);
+  nts.forEach(n=>{const nl=+n.dataset.l;n.setAttribute('opacity',nl<li?1:nl>li?0:clamp((x-+n.dataset.x+4)/14))});
 }
 
 /* ---------- 7. KEY AND CAPO ---------- */
@@ -367,7 +411,7 @@ function update(){
 let ticking=false;
 const onScroll=()=>{if(scrollAnim)return;if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking=false;update()})}};
 addEventListener('scroll',onScroll,{passive:true});
-addEventListener('resize',()=>{fitAll();update()});
+addEventListener('resize',()=>{buildRiff();fitAll();update()});
 document.fonts.ready.then(()=>{stackFrags();update()});
 
 /* ---------- stepped scrolling: every gesture glides to exactly one next or previous stop ----------
@@ -399,9 +443,9 @@ const STAGES={
   open:[[0,1.4],[1,OPEN_GLIDE,soft]],                          /* hero → the app icon and wordmark */
   scatter:[[0,ARRIVE],[1,2.6,soft]],                           /* scraps gather into the document */
   chords:[[.5,2.6,soft],[1,1.8,soft]],                         /* arrive as the chords drop in → the sheet narrows to iPhone */
-  voice:[[0,ARRIVE],[1,4.6,soft]],                             /* record → filed as Take 1 and Take 2 */
+  voice:[[0,ARRIVE],[1,5.2,soft]],                             /* record, pause, → filed as Take 1 and Take 2 */
   rhymes:[[.34,2.6,soft],[1,2.4,soft]],                        /* arrive as the line types itself → underline and rhymes */
-  riffs:[[0,ARRIVE],[1,3.6,soft]],                             /* the playhead writes the riff and the hook */
+  riffs:[[1,4.6,soft]],                                        /* arrive as the playhead writes the riff and the hook */
   key:[[0,ARRIVE],[.5,1.6,soft],[1,2.2,soft]],                 /* G → A → capo on, G shapes */
   devices:[[.42,2.6,soft],[1,2.2,soft]],                       /* arrive as the iPhone fills → syncs to iPad and Mac */
 }

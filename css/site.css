@@ -76,8 +76,16 @@ a:focus-visible,button:focus-visible{outline:3px solid #8EA2DB;outline-offset:3p
 .s{position:relative}
 .ch{position:absolute;left:0;bottom:1.42em;font-weight:700;font-size:.82em;line-height:1;white-space:nowrap}
 .frag .ly{font-size:15px}
-#sheet{background:var(--mid2);border-radius:20px;padding:22px 26px 18px;margin:0 auto;box-shadow:0 30px 60px -36px rgba(0,0,0,.6)}
-#sheet .ly{font-size:clamp(18px,1.9vw,23px)}
+/* chords: the sheet inside an iMac that turns into an iPhone (sizes set in rChords) */
+#chordBox{display:flex;align-items:center;justify-content:center}
+#rig{display:flex;flex-direction:column;align-items:center}
+#device{background:linear-gradient(#E6E8EC,#C3C7CF);overflow:hidden;box-shadow:0 34px 60px -30px rgba(0,0,0,.75)}
+#bezel{background:#0B0F1A}
+#sheet{position:relative;background:var(--mid2)}
+#sheet .ly{font-size:1em}
+#island{position:absolute;left:50%;top:12px;width:78px;height:23px;margin-left:-39px;border-radius:12px;background:#0B0F1A;opacity:0}
+#stand{overflow:hidden;height:70px}
+#stand svg{display:block}
 #sheet .ch{color:#F7D9A8}
 .shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--softd);margin-bottom:2px}
 .kbd{display:inline-block;border:1px solid #4A5675;border-radius:6px;padding:0 7px;font-size:12px;line-height:20px;margin:0 2px}
@@ -130,9 +138,16 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) 32px;display:
   .lede{margin-top:10px;font-size:15.5px}
   .aside{display:none}
   nav .lk{display:none}
-  #sheet{padding:16px 18px}
 }
-@media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
+/* phones: the four promises as a 2 × 2 grid that fits on one screen */
+@media (max-width:600px){
+  #promise{padding-top:52px;padding-bottom:52px}
+  .grid{gap:10px;margin-top:24px}
+  .card{padding:14px 13px;border-radius:14px}
+  .card svg{width:26px;height:26px}
+  .card b{font-size:17px;line-height:1.15;margin:8px 0 5px}
+  .card p{font-size:13px;line-height:1.45}
+}
 
 /* reduced motion: plain stacked page, everything shown finished */
 .rm .scene{height:auto!important}
