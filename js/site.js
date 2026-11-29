@@ -193,7 +193,7 @@ const FRAGS=[
   {w:232,html:`<div class="lab"><span style="color:var(--red)">●</span> Melody idea · 0:22</div>${wave(24)}`,s:[-14,262,-5],d:[64,276]},
   {w:392,html:`<div class="lab">Chorus</div><div class="ly">${lyric('[G]Paper lanterns [D/F#]in the rain')}</div>`,s:[118,338,-5],d:[64,338]},
   {w:392,html:`<div class="lab">Chorus hook</div>${staffMini}`,s:[-44,448,5],d:[64,428]},
-  {w:300,html:`<div class="lab">Note</div><div style="font-size:14px">Half-time feel the second time through</div>`,s:[196,520,9],d:[64,516]},
+  {w:300,html:`<div class="lab">Note</div><div style="font-size:14px">Half-time feel the second time through</div>`,s:[196,600,9],d:[64,516]},
 ];
 const sbox=$('#scatterBox');
 sbox.insertAdjacentHTML('beforeend',FRAGS.map((f,i)=>`<div class="frag" id="f${i}" style="width:${f.w}px">${f.html}</div>`).join(''));
@@ -430,7 +430,7 @@ if(!RM){
     if(m<1)return;
     const fresh=gap>200||d!==gDir||(m>lastAbs*2&&m>15);   /* a new gesture */
     lastAbs=m;
-    if(scrollAnim){if(d!==animDir){queued=0;step(d);gDir=d;consumed=true}else if(fresh){queued=d;gDir=d;consumed=true}return}   /* reverse at once, or queue one more */
+    if(scrollAnim){if(d!==animDir){step(d);gDir=d;consumed=true}return}   /* reverse at once; the same way waits (trackpad momentum would read as a new swipe) */
     if(consumed&&!fresh)return;
     step(d);gDir=d;consumed=true;
   },{passive:false});
