@@ -428,7 +428,7 @@ if(!RM){
     const now=performance.now(),gap=now-lastWheel,d=Math.sign(e.deltaY),m=Math.abs(e.deltaY);
     lastWheel=now;
     if(m<1)return;
-    const fresh=gap>200||d!==gDir||(m>lastAbs*2&&m>15);   /* a new gesture */
+    const fresh=gap>200||d!==gDir||(gap>80&&m>lastAbs*2&&m>15);   /* a new gesture: a pause, a turn, or a surge after a gap (momentum streams without gaps) */
     lastAbs=m;
     if(scrollAnim){if(d!==animDir){step(d);gDir=d;consumed=true}return}   /* reverse at once; the same way waits (trackpad momentum would read as a new swipe) */
     if(consumed&&!fresh)return;
@@ -447,7 +447,7 @@ if(!RM){
     if(k==='Home'){e.preventDefault();goTo(0,1.6);return}
     if(k==='End'){e.preventDefault();goTo(1e7,1.6);return}
     if(!d||(k===' '&&e.target.closest('button,a,[role=button]')))return;
-    e.preventDefault();if(!scrollAnim||d!==animDir){queued=0;step(d)}else queued=d;
+    e.preventDefault();if(e.repeat)return;if(!scrollAnim||d!==animDir){queued=0;step(d)}else queued=d;
   });
   /* in-page links glide to the first stop in their section */
   $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{

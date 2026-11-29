@@ -71,12 +71,11 @@ a:focus-visible,button:focus-visible{outline:3px solid #8EA2DB;outline-offset:3p
 .doc small{position:absolute;left:24px;top:56px;font-size:13px;color:var(--soft)}
 
 /* lyric lines with chords */
-.ly{line-height:2.75;white-space:normal}
+.ly{line-height:2.9;white-space:normal}
 .w{white-space:nowrap;display:inline-block}
 .s{position:relative}
-.ch{position:absolute;left:0;bottom:1.12em;font-weight:700;font-size:.82em;line-height:1;white-space:nowrap}
-.frag .ly{font-size:15px;line-height:2.9}
-.frag .ch{bottom:1.42em}
+.ch{position:absolute;left:0;bottom:1.42em;font-weight:700;font-size:.82em;line-height:1;white-space:nowrap}
+.frag .ly{font-size:15px}
 #sheet{background:var(--mid2);border-radius:20px;padding:22px 26px 18px;margin:0 auto;box-shadow:0 30px 60px -36px rgba(0,0,0,.6)}
 #sheet .ly{font-size:clamp(18px,1.9vw,23px)}
 #sheet .ch{color:#F7D9A8}
