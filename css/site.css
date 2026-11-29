@@ -75,7 +75,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #8EA2DB;outline-offset:3p
 .w{white-space:nowrap;display:inline-block}
 .s{position:relative}
 .ch{position:absolute;left:0;bottom:1.12em;font-weight:700;font-size:.82em;line-height:1;white-space:nowrap}
-.frag .ly{font-size:15px;line-height:2.5}
+.frag .ly{font-size:15px;line-height:2.9}
+.frag .ch{bottom:1.42em}
 #sheet{background:var(--mid2);border-radius:20px;padding:22px 26px 18px;margin:0 auto;box-shadow:0 30px 60px -36px rgba(0,0,0,.6)}
 #sheet .ly{font-size:clamp(18px,1.9vw,23px)}
 #sheet .ch{color:#F7D9A8}
@@ -85,9 +86,13 @@ a:focus-visible,button:focus-visible{outline:3px solid #8EA2DB;outline-offset:3p
 /* rhymes */
 #rhyme{background:var(--mid2);border-radius:20px;padding:24px 26px;max-width:520px;margin:0 auto}
 .rline{font:500 clamp(24px,2.6vw,32px) Fraunces,serif;margin-bottom:20px}
-.rline u{text-decoration-color:#F7D9A8;text-underline-offset:6px;text-decoration-thickness:2px}
+.rline{position:relative}
+.rline u{text-decoration-color:rgba(247,217,168,var(--ul,1));text-underline-offset:6px;text-decoration-thickness:2px}
 .rg{font-size:13px;color:var(--softd);margin:14px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.rline .tc{visibility:hidden}.rline .tc.on{visibility:visible}
+.rline .cur{position:relative}.rline .cur::after{content:"";position:absolute;right:-3px;top:.12em;bottom:.08em;width:2px;background:#F7D9A8;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 .chip{padding:6px 14px;border-radius:999px;background:#33405F;font-size:16px;opacity:0}
 
 /* key */

@@ -65,9 +65,127 @@ function rOpen(p){
   heroDark=q<.55;
 }
 
+/* ---------- music engraving: guitar tab and treble staff, drawn the way the app draws them ----------
+   (Songuscript/Layout/TabRenderer.swift, TabLayout.swift, StaffLayout.swift and StaffRenderer.swift), with the
+   music from the App Store screenshot song (SonguscriptTests/Screenshots/ScreenshotSongTests.swift). Used by the
+   scraps in 2 and the riff in 6. Music symbols are Bravura's own outlines (SMuFL; SIL Open Font License,
+   fonts/Bravura-OFL.txt), in staff spaces with the origin on the baseline, so no font file is needed. */
+const BRAVURA={
+  gClef:{w:2.684,d:'M1.504 -1.66C1.496 -1.708 1.504 -1.712 1.528 -1.736C1.592 -1.796 1.676 -1.88 1.752 -1.964C2.088 -2.332 2.288 -2.808 2.288 -3.26C2.288 -3.608 2.192 -3.952 2.028 -4.192C1.968 -4.28 1.864 -4.392 1.82 -4.392C1.764 -4.392 1.64 -4.288 1.56 -4.2C1.264 -3.872 1.168 -3.372 1.168 -2.956C1.168 -2.724 1.196 -2.464 1.224 -2.3C1.232 -2.252 1.236 -2.244 1.188 -2.204C0.932 -1.992 0.656 -1.748 0.448 -1.492C0.172 -1.148 0 -0.776 0 -0.348C0 0.348 0.476 1.008 1.456 1.008C1.548 1.008 1.652 1 1.732 0.984C1.776 0.976 1.784 0.972 1.792 1.02C1.84 1.288 1.9 1.636 1.9 1.824C1.9 2.416 1.5 2.488 1.264 2.488C1.048 2.488 0.944 2.424 0.944 2.372C0.944 2.344 0.98 2.332 1.072 2.304C1.196 2.268 1.34 2.16 1.34 1.928C1.34 1.708 1.2 1.52 0.956 1.52C0.688 1.52 0.528 1.732 0.528 1.98C0.528 2.24 0.684 2.632 1.288 2.632C1.556 2.632 2.076 2.512 2.076 1.832C2.076 1.604 2.004 1.224 1.96 0.976C1.952 0.928 1.956 0.932 2.012 0.908C2.416 0.748 2.684 0.408 2.684 -0.044C2.684 -0.556 2.308 -1.008 1.72 -1.008C1.616 -1.008 1.616 -1.008 1.604 -1.08ZM1.88 -3.772C2.012 -3.772 2.12 -3.664 2.12 -3.444C2.12 -3.168 1.988 -2.912 1.676 -2.6C1.612 -2.536 1.516 -2.444 1.424 -2.364C1.396 -2.34 1.38 -2.344 1.372 -2.396C1.356 -2.5 1.348 -2.636 1.348 -2.764C1.348 -3.388 1.636 -3.772 1.88 -3.772ZM1.444 -1.048C1.456 -0.972 1.456 -0.976 1.384 -0.952C1.032 -0.832 0.804 -0.516 0.804 -0.176C0.804 0.184 0.992 0.44 1.264 0.532C1.296 0.544 1.344 0.556 1.372 0.556C1.404 0.556 1.42 0.536 1.42 0.512C1.42 0.484 1.388 0.472 1.36 0.46C1.192 0.388 1.072 0.216 1.072 0.032C1.072 -0.196 1.228 -0.368 1.472 -0.436C1.536 -0.452 1.544 -0.448 1.552 -0.404L1.752 0.788C1.76 0.832 1.756 0.832 1.696 0.844C1.632 0.856 1.552 0.864 1.472 0.864C0.772 0.864 0.32 0.476 0.32 -0.08C0.32 -0.316 0.36 -0.632 0.692 -1.008C0.932 -1.276 1.116 -1.424 1.304 -1.576C1.344 -1.608 1.352 -1.604 1.36 -1.56ZM1.72 -0.412C1.712 -0.46 1.716 -0.472 1.764 -0.468C2.088 -0.44 2.356 -0.168 2.356 0.184C2.356 0.436 2.204 0.64 1.98 0.752C1.932 0.776 1.924 0.776 1.916 0.728Z'},
+  noteheadBlack:{w:1.18,d:'M0.388 0.5C0.744 0.5 1.18 0.172 1.18 -0.168C1.18 -0.372 1.02 -0.5 0.792 -0.5C0.352 -0.5 0 -0.176 0 0.168C0 0.376 0.172 0.5 0.388 0.5Z'},
+  noteheadHalf:{w:1.18,d:'M0.388 0.5C1.048 0.5 1.18 -0.036 1.18 -0.168C1.18 -0.372 1.016 -0.5 0.784 -0.5C0.188 -0.5 0 -0.04 0 0.168C0 0.38 0.168 0.5 0.388 0.5ZM0.692 0.184C0.512 0.304 0.388 0.348 0.3 0.348C0.216 0.348 0.168 0.304 0.14 0.256C0.128 0.232 0.116 0.204 0.116 0.176C0.116 0.088 0.204 -0.02 0.48 -0.18C0.68 -0.296 0.804 -0.336 0.884 -0.336C0.96 -0.336 1.004 -0.3 1.032 -0.252C1.044 -0.228 1.056 -0.204 1.056 -0.176C1.056 -0.096 0.972 0 0.692 0.184Z'},
+  sharp:{w:0.996,d:'M0.948 -0.472C0.976 -0.484 0.996 -0.516 0.996 -0.54L0.996 -0.824C0.996 -0.844 0.984 -0.856 0.968 -0.856C0.96 -0.856 0.956 -0.856 0.948 -0.852C0.948 -0.852 0.868 -0.82 0.848 -0.816C0.82 -0.816 0.792 -0.836 0.792 -0.868L0.792 -1.356C0.792 -1.38 0.768 -1.4 0.736 -1.4C0.696 -1.4 0.672 -1.38 0.672 -1.356L0.672 -0.836C0.668 -0.796 0.656 -0.744 0.62 -0.72C0.572 -0.692 0.436 -0.636 0.368 -0.62C0.332 -0.62 0.32 -0.668 0.32 -0.7L0.32 -1.18C0.32 -1.204 0.292 -1.224 0.264 -1.224C0.224 -1.224 0.2 -1.204 0.2 -1.18L0.2 -0.64C0.2 -0.584 0.176 -0.544 0.152 -0.532C0.128 -0.52 0.048 -0.488 0.048 -0.488C0.02 -0.48 0 -0.448 0 -0.424L0 -0.14C0 -0.116 0.012 -0.104 0.032 -0.104C0.036 -0.104 0.044 -0.108 0.048 -0.108C0.048 -0.108 0.108 -0.132 0.136 -0.148C0.14 -0.148 0.144 -0.152 0.148 -0.152C0.176 -0.152 0.2 -0.112 0.2 -0.08L0.2 0.316C0.2 0.36 0.18 0.396 0.156 0.408C0.132 0.416 0.048 0.452 0.048 0.452C0.02 0.46 0 0.492 0 0.516L0 0.8C0 0.824 0.012 0.836 0.032 0.836C0.036 0.836 0.044 0.832 0.048 0.832C0.048 0.832 0.104 0.808 0.14 0.796C0.144 0.792 0.148 0.792 0.152 0.792C0.18 0.792 0.2 0.836 0.2 0.856L0.2 1.348C0.2 1.372 0.224 1.392 0.252 1.392C0.292 1.392 0.32 1.372 0.32 1.348L0.32 0.792C0.32 0.74 0.34 0.712 0.36 0.704L0.604 0.604C0.608 0.604 0.616 0.6 0.62 0.6C0.652 0.6 0.672 0.648 0.672 0.672L0.672 1.172C0.672 1.196 0.696 1.216 0.724 1.216C0.768 1.216 0.792 1.196 0.792 1.172L0.792 0.604C0.792 0.572 0.808 0.524 0.836 0.512C0.864 0.5 0.948 0.468 0.948 0.468C0.976 0.456 0.996 0.424 0.996 0.4L0.996 0.116C0.996 0.096 0.984 0.084 0.968 0.084C0.96 0.084 0.956 0.084 0.948 0.088L0.844 0.128C0.82 0.128 0.792 0.104 0.792 0.056L0.792 -0.316C0.792 -0.344 0.812 -0.42 0.844 -0.432ZM0.672 0.18C0.648 0.26 0.46 0.34 0.368 0.34C0.344 0.34 0.324 0.332 0.32 0.32C0.312 0.304 0.308 0.216 0.308 0.12C0.308 -0.004 0.312 -0.144 0.32 -0.176C0.328 -0.244 0.512 -0.328 0.612 -0.328C0.64 -0.328 0.664 -0.32 0.672 -0.304C0.68 -0.284 0.688 -0.184 0.688 -0.076C0.688 0.032 0.68 0.144 0.672 0.18Z'},
+  dot:{w:0.4,d:'M0.4 0C0.4 -0.112 0.312 -0.2 0.2 -0.2C0.088 -0.2 0 -0.112 0 0C0 0.112 0.088 0.2 0.2 0.2C0.312 0.2 0.4 0.112 0.4 0Z'},
+  rest8th:{w:1,d:'M0.536 -0.428C0.536 -0.576 0.416 -0.696 0.268 -0.696C0.12 -0.696 0 -0.576 0 -0.428C0 -0.344 0.048 -0.272 0.108 -0.224C0.144 -0.2 0.18 -0.18 0.22 -0.172C0.252 -0.164 0.288 -0.156 0.324 -0.156C0.38 -0.156 0.436 -0.168 0.48 -0.184C0.536 -0.2 0.572 -0.216 0.624 -0.244C0.632 -0.248 0.64 -0.248 0.644 -0.248C0.66 -0.248 0.664 -0.232 0.664 -0.212C0.664 -0.2 0.664 -0.184 0.66 -0.168C0.648 -0.108 0.36 0.688 0.288 0.952C0.288 1 0.38 1.004 0.404 1.004C0.448 1.004 0.504 0.996 0.544 0.964C0.556 0.956 0.948 -0.448 0.948 -0.448C0.964 -0.52 0.984 -0.584 0.988 -0.604C0.988 -0.644 0.948 -0.664 0.94 -0.668C0.932 -0.668 0.92 -0.668 0.896 -0.652C0.868 -0.628 0.668 -0.388 0.536 -0.388Z'},
+  restQuarter:{w:1.08,d:'M0.312 0.152C0.376 0.232 0.432 0.308 0.484 0.392C0.492 0.408 0.508 0.44 0.508 0.448C0.508 0.452 0.508 0.46 0.504 0.464C0.496 0.48 0.48 0.484 0.46 0.484C0.444 0.484 0.412 0.476 0.396 0.472C0.376 0.472 0.352 0.46 0.332 0.46C0.16 0.46 0.004 0.632 0.004 0.844C0.004 1.044 0.176 1.24 0.468 1.464C0.5 1.488 0.54 1.5 0.572 1.5C0.6 1.5 0.628 1.492 0.632 1.476C0.636 1.464 0.64 1.456 0.64 1.448C0.64 1.412 0.608 1.38 0.576 1.352C0.524 1.352 0.48 1.244 0.472 1.208C0.46 1.176 0.456 1.14 0.456 1.104C0.456 0.98 0.516 0.84 0.644 0.816C0.664 0.812 0.684 0.812 0.708 0.812C0.824 0.812 0.956 0.856 1.02 0.88C1.024 0.88 1.028 0.884 1.032 0.884C1.044 0.888 1.052 0.888 1.06 0.888C1.072 0.888 1.08 0.884 1.08 0.872C1.08 0.824 0.976 0.692 0.932 0.644C0.78 0.46 0.656 0.312 0.656 0.088C0.656 0.072 0.66 0.052 0.66 0.036C0.676 -0.196 0.82 -0.388 0.924 -0.552C0.936 -0.572 0.94 -0.592 0.94 -0.612C0.94 -0.652 0.924 -0.688 0.924 -0.688C0.924 -0.688 0.332 -1.392 0.264 -1.46C0.244 -1.48 0.216 -1.492 0.192 -1.492C0.152 -1.492 0.112 -1.464 0.112 -1.408C0.112 -1.388 0.116 -1.368 0.128 -1.344C0.144 -1.3 0.372 -1.096 0.372 -0.808C0.372 -0.66 0.312 -0.488 0.132 -0.3C0.092 -0.26 0.076 -0.216 0.076 -0.184C0.076 -0.128 0.116 -0.088 0.116 -0.088Z'},
+  tuplet3:{w:1.184,d:'M0.488 -0.828C0.436 -0.828 0.408 -0.804 0.408 -0.768C0.408 -0.732 0.436 -0.708 0.488 -0.708L0.528 -0.708C0.676 -0.708 0.748 -0.62 0.748 -0.492C0.748 -0.316 0.624 -0.072 0.38 -0.072C0.3 -0.072 0.236 -0.104 0.236 -0.144C0.236 -0.168 0.256 -0.176 0.288 -0.192C0.332 -0.212 0.388 -0.26 0.388 -0.364C0.388 -0.46 0.32 -0.508 0.236 -0.508C0.124 -0.508 0.04 -0.408 0.04 -0.276C0.04 -0.116 0.168 0.032 0.452 0.032C0.792 0.032 1.072 -0.172 1.072 -0.488C1.072 -0.588 1.02 -0.684 0.916 -0.736C0.888 -0.748 0.872 -0.752 0.872 -0.772C0.872 -0.784 0.888 -0.792 0.92 -0.808C1.088 -0.876 1.224 -1.004 1.224 -1.164C1.224 -1.372 1.024 -1.5 0.78 -1.5C0.528 -1.5 0.32 -1.368 0.312 -1.152L0.312 -1.144C0.312 -1.044 0.376 -0.98 0.464 -0.98C0.564 -0.98 0.644 -1.06 0.644 -1.168C0.644 -1.212 0.628 -1.244 0.608 -1.268C0.58 -1.292 0.56 -1.308 0.56 -1.32C0.56 -1.348 0.608 -1.376 0.692 -1.376C0.848 -1.376 0.9 -1.28 0.9 -1.192C0.9 -0.98 0.764 -0.828 0.532 -0.828Z'},
+  timeSig4:{w:1.88,d:'M1.448 0.296L1.448 -0.56C1.448 -0.592 1.444 -0.628 1.4 -0.628C1.364 -0.628 1.344 -0.62 1.32 -0.592L0.94 -0.132C0.924 -0.112 0.904 -0.088 0.904 -0.04L0.904 0.296L0.364 0.296C0.684 0.024 1.324 -0.884 1.336 -0.928C1.336 -0.936 1.34 -0.94 1.34 -0.948C1.34 -0.98 1.312 -1.004 1.28 -1.004C1.244 -1.004 1.08 -0.996 1.008 -0.996C0.936 -0.996 0.756 -1.004 0.724 -1.004C0.688 -1.004 0.632 -0.992 0.632 -0.928C0.632 -0.432 0.24 0.124 0.12 0.292L0.096 0.324C0.096 0.328 0.092 0.332 0.092 0.336C0.084 0.352 0.08 0.368 0.08 0.38C0.08 0.42 0.112 0.448 0.16 0.448L0.904 0.448L0.904 0.7C0.904 0.808 0.816 0.84 0.744 0.84C0.68 0.84 0.652 0.876 0.652 0.916C0.652 0.956 0.668 1 0.728 1L1.58 1C1.62 1 1.66 0.972 1.66 0.916C1.66 0.86 1.612 0.836 1.572 0.836C1.532 0.836 1.448 0.812 1.448 0.684L1.448 0.448L1.74 0.448C1.78 0.448 1.8 0.42 1.8 0.372C1.8 0.324 1.784 0.296 1.74 0.296Z'}
+};
+const INK='#1F2A44',BG='#F3EBDD',PAPER='#FFFAF1',GREY='#5B6378';
+const f2=v=>+v.toFixed(2);
+const use=(n,x,y,s)=>`<use href="#bv-${n}" fill="${INK}" transform="translate(${f2(x)} ${f2(y)}) scale(${s})"/>`;
+const line=(x1,y1,x2,y2,a='')=>`<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="${INK}" ${a}/>`;
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(BRAVURA).map(([n,g])=>`<path id="bv-${n}" d="${g.d}"/>`).join('')}</defs></svg>`);
+const plain=(x,s)=>s;
+/* the intro riff: [bar, column on an eighth-note grid, string (0 = top e), fret] */
+const RIFF=[[0,0,5,3],[0,0,1,3],[0,2,3,0],[0,3,2,0],[0,4,1,3],[0,5,2,0],[0,6,2,2],[0,7,1,3],[1,0,4,3],[1,1,4,3],[1,2,2,0],[1,3,1,3],[1,4,3,2],[1,5,2,0],[1,6,1,3],[1,6,0,3],[2,0,0,3],[2,1,0,5],[2,2,1,5],[2,3,1,3],[2,4,2,4],[2,6,2,2]];
+/* the chorus hook: [pitch or 'r', value, flags]: t = tied to the next note, d = dotted, 3 = triplet, s = written sharp */
+const HOOK=[[['D5',8],['D5',8],['B4',4],['A4',8],['G4',8],['A4',4,'t']],
+  [['A4',8],['G4',16],['F#4',16],['G4',4,'d'],['r',8],['r',4]],
+  [['B4',8,'3'],['C#5',8,'3s'],['D5',8,'3'],['E5',2],['r',4]]];
+
+/* tab: six strings, TAB down the left, fret numbers knocked out of the lines. Sizes are the app's at a
+   13px string gap, scaled by k. nt(x, markup) wraps each note so the riff's playhead can reveal it. */
+function engraveTab({X0,END,TTX,TY,SG,bars,bg,final,nt=plain}){
+  const k=SG/13,TBW=(END-TTX)/bars,TB=TY+5*SG,PAD=12*k,CW=(TBW-2*PAD)/8;
+  const cx=(b,c)=>TTX+b*TBW+PAD+c*CW+CW/2,sy=s=>TY+s*SG;
+  let g='';
+  for(let s=0;s<6;s++)g+=line(X0,sy(s),END,sy(s),'stroke-opacity=".45"');
+  for(let b=0;b<bars;b++){const x=b?TTX+b*TBW:X0;g+=line(x,TY,x,TB,'stroke-opacity=".6"')}
+  g+=final?line(END-4.5*k,TY,END-4.5*k,TB,'stroke-opacity=".6"')+line(END-1.25*k,TY,END-1.25*k,TB,`stroke-width="${f2(2.5*k)}"`)
+    :line(END-.5,TY,END-.5,TB,'stroke-opacity=".6"');
+  ['T','A','B'].forEach((l,i)=>{const y=TY+5*SG/3*(i+.5);g+=`<rect x="${f2(X0+9*k)}" y="${f2(y-6*k)}" width="${f2(12*k)}" height="${f2(12*k)}" fill="${bg}"/><text x="${f2(X0+15*k)}" y="${f2(y+4.7*k)}" font-size="${f2(13*k)}" font-weight="700" text-anchor="middle" fill="${INK}">${l}</text>`});
+  g+=RIFF.filter(n=>n[0]<bars).map(([b,c,s,f])=>nt(cx(b,c),`<rect x="${f2(cx(b,c)-6*k)}" y="${f2(sy(s)-7.5*k)}" width="${f2(12*k)}" height="${f2(15*k)}" fill="${bg}"/><text x="${f2(cx(b,c))}" y="${f2(sy(s)+4.5*k)}" font-size="${f2(12.5*k)}" font-weight="600" text-anchor="middle" fill="${INK}" style="font-variant-numeric:tabular-nums">${f}</text>`)).join('');
+  return {g,cx,sy,CW,TB,k};
+}
+const tmark=(x,y,t,k=1)=>`<text x="${f2(x)}" y="${f2(y)}" font-size="${f2(9.5*k)}" font-weight="600" text-anchor="middle" fill="${INK}">${t}</text>`;
+/* hammer-on and pull-off: an arc over the two notes with H or P */
+const slur=(T,b,c0,c1,s,l,nt=plain)=>{const a=T.cx(b,c0),z=T.cx(b,c1),y=T.sy(s)-8.5*T.k;
+  return nt(z,`<path d="M${f2(a)} ${f2(y)}Q${f2((a+z)/2)} ${f2(y-6*T.k)} ${f2(z)} ${f2(y)}" fill="none" stroke="${INK}"/>${tmark((a+z)/2,y-6.5*T.k,l,T.k)}`)};
+
+/* staff: treble clef, the song's key (G: F♯) and 4/4, spaced and beamed the way the app does it.
+   SP is the staff space and SB the bottom line; the first bar starts at STX. */
+function engraveStaff({X0,END,STX,SP,SB,bars,final,nt=plain}){
+  const k=SP/11,ST=SB-4*SP,SBW=(END-STX)/bars.length,yPos=p=>SB-p*SP/2,HW=1.18*SP,STH=.12*SP;
+  const POS={'F#4':1,G4:2,A4:3,B4:4,'C#5':5,D5:6,E5:7},TICKS={2:96,4:48,8:24,16:12};
+  let g='';
+  for(let i=0;i<5;i++)g+=line(X0,ST+i*SP,END,ST+i*SP,`stroke-opacity=".55" stroke-width="${f2(1.3*k)}"`);
+  for(let b=1;b<bars.length;b++)g+=line(STX+b*SBW,ST,STX+b*SBW,SB,`stroke-opacity=".7" stroke-width="${f2(1.6*k)}"`);
+  g+=final?line(END-6*k,ST,END-6*k,SB,`stroke-opacity=".7" stroke-width="${f2(1.6*k)}"`)+line(END-2.75*k,ST,END-2.75*k,SB,`stroke-width="${f2(5.5*k)}"`)
+    :line(END-.8*k,ST,END-.8*k,SB,`stroke-opacity=".7" stroke-width="${f2(1.6*k)}"`);
+  g+=use('gClef',X0+5*k,yPos(2),SP);
+  const KX=X0+5*k+(2.7+.8)*SP;g+=use('sharp',KX,yPos(8),SP);
+  const TSX=KX+(1+.6)*SP;g+=use('timeSig4',TSX,yPos(6),SP)+use('timeSig4',TSX,yPos(2),SP);
+  const notes=[];
+  bars.forEach((bar,b)=>{
+    /* natural spacing (app: 1.6 + 1.3·√(ticks/48) spaces, +0.6 if dotted), scaled to fill the bar */
+    let x=SP*1.2;const items=[];
+    for(const [p,v,fl=''] of bar){
+      const tk=fl.includes('3')?TICKS[v]*2/3:TICKS[v]*(fl.includes('d')?1.5:1);
+      const it={p,v,fl,tk,rest:p==='r'};
+      if(fl.includes('s')){it.accX=x;x+=(.996+.25)*SP}
+      it.x=x;items.push(it);
+      x+=SP*(1.6+1.3*Math.sqrt(tk/48))+(fl.includes('d')?SP*.6:0);
+    }
+    const sc=SBW/(x+SP*.6),bx=STX+b*SBW;
+    for(const it of items){it.x=bx+it.x*sc;if(it.accX!==undefined)it.accX=bx+it.accX*sc;if(!it.rest){it.pos=POS[it.p];it.y=yPos(it.pos);it.up=it.pos<4}notes.push(it)}
+    /* beams: runs of eighths and sixteenths inside one beat; rests break them */
+    let tick=0,run=[];const runs=[];
+    const close=()=>{if(run.length>1)runs.push(run);run=[]};
+    for(const it of items){const beat=Math.floor(tick/48+1e-6),ok=!it.rest&&(it.v===8||it.v===16);
+      if(run.length&&(!ok||run.beat!==beat))close();
+      if(ok){if(!run.length)run.beat=beat;run.push(it)}
+      tick+=it.tk}
+    close();
+    for(const r of runs){
+      const up=r.reduce((a,n)=>a+n.pos,0)/r.length<4,ys=r.map(n=>n.y),mid=yPos(4);
+      const by=up?Math.min(Math.min(...ys)-3.5*SP,mid):Math.max(Math.max(...ys)+3.5*SP,mid);
+      for(const n of r){n.up=up;n.stemEnd=by}
+      const sx=n=>up?n.x+HW-STH/2:n.x+STH/2,T=.5*SP,G=.25*SP;
+      const beam=(a,z,lv)=>{const o=lv*(T+G),top=up?by+o:by-o-T;return `<rect x="${f2(a)}" y="${f2(top)}" width="${f2(Math.max(z-a,1))}" height="${f2(T)}" fill="${INK}"/>`};
+      let bm=beam(sx(r[0]),sx(r[r.length-1]),0);
+      for(let i=0;i<r.length;i++)if(r[i].v===16){let j=i;while(j+1<r.length&&r[j+1].v===16)j++;
+        bm+=j>i?beam(sx(r[i]),sx(r[j]),1):(i===0?beam(sx(r[i]),sx(r[i])+1.1*SP,1):beam(sx(r[i])-1.1*SP,sx(r[i]),1));i=j}
+      g+=nt(sx(r[r.length-1]),bm);
+      /* a 3 over each triplet group, above the notes and the staff */
+      if(r[0].fl.includes('3')){const a=r[0],z=r[r.length-1],top=Math.min(ST,Math.min(...ys)-.5*SP)-.5*SP;
+        g+=nt(z.x,use('tuplet3',(a.x+z.x+HW)/2-.592*SP,top,SP))}
+    }
+  });
+  notes.forEach((n,i)=>{
+    if(n.rest){g+=nt(n.x+.5*SP,use(n.v===8?'rest8th':'restQuarter',n.x,yPos(4),SP));return}
+    let h='';
+    if(n.accX!==undefined)h+=use('sharp',n.accX,n.y,SP);
+    h+=use(n.v===2?'noteheadHalf':'noteheadBlack',n.x,n.y,SP);
+    const end=n.stemEnd??(n.up?n.y-3.5*SP:n.y+3.5*SP);
+    h+=n.up?line(n.x+HW-STH/2,n.y-.168*SP,n.x+HW-STH/2,end,`stroke-width="${f2(STH)}"`):line(n.x+STH/2,n.y+.168*SP,n.x+STH/2,end,`stroke-width="${f2(STH)}"`);
+    /* a dot sits in a space: a note on a line has its dot in the space above */
+    if(n.fl.includes('d'))h+=use('dot',n.x+HW+.25*SP,yPos(n.pos%2?n.pos:n.pos+1),SP);
+    g+=nt(n.x+HW/2,h);
+    /* a tie to the next note, on the side away from the stem */
+    if(n.fl.includes('t')){const m=notes.slice(i+1).find(o=>!o.rest),above=!n.up,y=n.y+(above?-1:1)*.6*SP;
+      const x1=n.x+HW*.8,x2=m.x+HW*.2,c=Math.min(.8*SP,(x2-x1)*.25)*(above?-1:1),md=.22*SP*(above?-1:1),xm=(x1+x2)/2;
+      g+=nt(x2,`<path d="M${f2(x1)} ${f2(y)}Q${f2(xm)} ${f2(y+c*2)} ${f2(x2)} ${f2(y)}Q${f2(xm)} ${f2(y+c*2-md*2)} ${f2(x1)} ${f2(y)}Z" fill="${INK}"/>`)}
+  });
+  return g;
+}
+
 /* ---------- 2. SCATTER ---------- */
-const tabMini=`<svg width="360" height="52" viewBox="0 0 360 52" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<line x1="0" x2="360" y1="${4+i*9}" y2="${4+i*9}" stroke="#1F2A44" stroke-opacity=".3"/>`).join('')}${[[20,5,'3'],[20,1,'3'],[60,3,'0'],[100,2,'0'],[140,1,'3'],[200,4,'3'],[240,2,'0'],[290,0,'3'],[315,0,'5'],[340,1,'5']].map(([x,s,f])=>`<rect x="${x-5}" y="${s*9-2}" width="10" height="12" fill="#FFFAF1"/><text x="${x}" y="${s*9+8}" font-size="11" font-weight="600" text-anchor="middle" fill="#1F2A44">${f}</text>`).join('')}</svg>`;
-const staffMini=`<svg width="360" height="52" viewBox="0 0 360 52" aria-hidden="true">${[0,1,2,3,4].map(i=>`<line x1="0" x2="360" y1="${8+i*9}" y2="${8+i*9}" stroke="#1F2A44" stroke-opacity=".3"/>`).join('')}${[[30,6],[60,6],[95,4],[140,3],[170,2],[205,3],[250,3],[275,2],[300,1],[330,2]].map(([x,st])=>{const y=44-st*4.5;return `<ellipse cx="${x}" cy="${y}" rx="5.4" ry="3.9" transform="rotate(-20 ${x} ${y})" fill="#1F2A44"/><line x1="${x+4.8}" x2="${x+4.8}" y1="${y}" y2="${y-26}" stroke="#1F2A44" stroke-width="1.3"/>`}).join('')}</svg>`;
+/* the scraps' riff and hook: the first two bars of each, engraved like the app (see music engraving above) */
+const tabMini=(()=>{const T=engraveTab({X0:1,END:359,TTX:25,TY:7,SG:11,bars:2,bg:PAPER});
+  return `<svg width="360" height="71" viewBox="0 0 360 71" aria-hidden="true">${T.g+slur(T,0,5,6,2,'H')}</svg>`})();
+const staffMini=(()=>{const SP=8,SB=13+5.4*SP;
+  return `<svg width="360" height="${SB+15}" viewBox="0 0 360 ${SB+15}" aria-hidden="true">${engraveStaff({X0:1,END:359,STX:1+5*SP/11+7.9*SP,SP,SB,bars:HOOK.slice(0,2)})}</svg>`})();
 const wave=n=>`<svg width="120" height="18" viewBox="0 0 120 18" aria-hidden="true">${Array.from({length:n},(_,i)=>{const h=3+Math.abs(Math.sin(i*1.7)+Math.sin(i*.6))*6;return `<rect x="${i*5}" y="${9-h/2}" width="2.6" height="${h}" rx="1.3" fill="#1F2A44" fill-opacity=".55"/>`}).join('')}</svg>`;
 const FRAGS=[
   {w:392,html:`<div class="lab">Intro riff</div>${tabMini}`,s:[-34,22,-8],d:[64,96]},
@@ -125,7 +243,7 @@ function rVoice(p){
   const s=Math.round(r*34);recT.textContent=`0:${String(s).padStart(2,'0')}`;
   recBar.setAttribute('opacity',1-seg(p,.6,.68));
   recBar.setAttribute('transform',`translate(0 ${seg(p,.6,.68)*20})`);
-  take1.setAttribute('opacity',seg(p,.62,.7));take2.setAttribute('opacity',seg(p,.78,.86));
+  take1.setAttribute('opacity',seg(p,.68,.78));take2.setAttribute('opacity',seg(p,.82,.92));
   recBtn.setAttribute('opacity',1-.65*Math.min(seg(p,.04,.08),1-seg(p,.56,.6)));
 }
 
@@ -133,47 +251,26 @@ function rVoice(p){
 const PERFECT=['train','lane','chain','remain','explain','refrain','stain','campaign'],NEAR=['name','same','flame','fade','way','change'];
 $('#perfect').innerHTML=PERFECT.map(w=>`<span class="chip">${w}</span>`).join('');
 $('#near').innerHTML=NEAR.map(w=>`<span class="chip">${w}</span>`).join('');
-const chips=$$('.chip');
-function rRhymes(p){chips.forEach((c,i)=>{const t=.08+i*.035+(i>=PERFECT.length?.08:0),k=eo3(seg(p,t,t+.07));c.style.opacity=k;c.style.transform=`translateY(${10*(1-k)}px) scale(${.9+.1*k})`})}
+const chips=$$('.chip'),rline=$('#rline'),rhead=$('#rhead');
+/* the line types itself out as the scene arrives (one span a character, so it never reflows) */
+const RLINE='Paper lanterns in the rain',RU=RLINE.length-4;
+rline.innerHTML='<span class="tc on" aria-hidden="true"></span>'+[...RLINE].map((c,i)=>(i===RU?'<u>':'')+`<span class="tc" aria-hidden="true">${c}</span>`).join('')+'</u>';
+const tcs=[...rline.querySelectorAll('.tc')];
+let typed=-1,caret=null;
+function rRhymes(p){
+  const n=Math.round(RLINE.length*seg(p,.03,.3)),cur=p<.36?tcs[n]:null;
+  if(n!==typed){tcs.forEach((t,i)=>t.classList.toggle('on',i<=n));typed=n}
+  if(cur!==caret){caret?.classList.remove('cur');cur?.classList.add('cur');caret=cur}
+  const u=eo3(seg(p,.38,.48));rline.style.setProperty('--ul',u);rhead.style.opacity=u;
+  chips.forEach((c,i)=>{const t=.42+i*.03+(i>=PERFECT.length?.05:0),k=eo3(seg(p,t,t+.07));c.style.opacity=k;c.style.transform=`translateY(${10*(1-k)}px) scale(${.9+.1*k})`});
+}
 
 /* ---------- 6. RIFFS ---------- */
-/* The intro riff (tab, with its rhythm) and the chorus hook (treble staff), engraved the way the app draws them
-   (Songuscript/Layout/TabRenderer.swift, StaffLayout.swift and StaffRenderer.swift), with the music from the
-   App Store screenshot song (SonguscriptTests/Screenshots/ScreenshotSongTests.swift). Music symbols are
-   Bravura's own outlines (SMuFL; SIL Open Font License, fonts/Bravura-OFL.txt), in staff spaces with the
-   origin on the baseline, so no font file is needed. */
-const BRAVURA={
-  gClef:{w:2.684,d:'M1.504 -1.66C1.496 -1.708 1.504 -1.712 1.528 -1.736C1.592 -1.796 1.676 -1.88 1.752 -1.964C2.088 -2.332 2.288 -2.808 2.288 -3.26C2.288 -3.608 2.192 -3.952 2.028 -4.192C1.968 -4.28 1.864 -4.392 1.82 -4.392C1.764 -4.392 1.64 -4.288 1.56 -4.2C1.264 -3.872 1.168 -3.372 1.168 -2.956C1.168 -2.724 1.196 -2.464 1.224 -2.3C1.232 -2.252 1.236 -2.244 1.188 -2.204C0.932 -1.992 0.656 -1.748 0.448 -1.492C0.172 -1.148 0 -0.776 0 -0.348C0 0.348 0.476 1.008 1.456 1.008C1.548 1.008 1.652 1 1.732 0.984C1.776 0.976 1.784 0.972 1.792 1.02C1.84 1.288 1.9 1.636 1.9 1.824C1.9 2.416 1.5 2.488 1.264 2.488C1.048 2.488 0.944 2.424 0.944 2.372C0.944 2.344 0.98 2.332 1.072 2.304C1.196 2.268 1.34 2.16 1.34 1.928C1.34 1.708 1.2 1.52 0.956 1.52C0.688 1.52 0.528 1.732 0.528 1.98C0.528 2.24 0.684 2.632 1.288 2.632C1.556 2.632 2.076 2.512 2.076 1.832C2.076 1.604 2.004 1.224 1.96 0.976C1.952 0.928 1.956 0.932 2.012 0.908C2.416 0.748 2.684 0.408 2.684 -0.044C2.684 -0.556 2.308 -1.008 1.72 -1.008C1.616 -1.008 1.616 -1.008 1.604 -1.08ZM1.88 -3.772C2.012 -3.772 2.12 -3.664 2.12 -3.444C2.12 -3.168 1.988 -2.912 1.676 -2.6C1.612 -2.536 1.516 -2.444 1.424 -2.364C1.396 -2.34 1.38 -2.344 1.372 -2.396C1.356 -2.5 1.348 -2.636 1.348 -2.764C1.348 -3.388 1.636 -3.772 1.88 -3.772ZM1.444 -1.048C1.456 -0.972 1.456 -0.976 1.384 -0.952C1.032 -0.832 0.804 -0.516 0.804 -0.176C0.804 0.184 0.992 0.44 1.264 0.532C1.296 0.544 1.344 0.556 1.372 0.556C1.404 0.556 1.42 0.536 1.42 0.512C1.42 0.484 1.388 0.472 1.36 0.46C1.192 0.388 1.072 0.216 1.072 0.032C1.072 -0.196 1.228 -0.368 1.472 -0.436C1.536 -0.452 1.544 -0.448 1.552 -0.404L1.752 0.788C1.76 0.832 1.756 0.832 1.696 0.844C1.632 0.856 1.552 0.864 1.472 0.864C0.772 0.864 0.32 0.476 0.32 -0.08C0.32 -0.316 0.36 -0.632 0.692 -1.008C0.932 -1.276 1.116 -1.424 1.304 -1.576C1.344 -1.608 1.352 -1.604 1.36 -1.56ZM1.72 -0.412C1.712 -0.46 1.716 -0.472 1.764 -0.468C2.088 -0.44 2.356 -0.168 2.356 0.184C2.356 0.436 2.204 0.64 1.98 0.752C1.932 0.776 1.924 0.776 1.916 0.728Z'},
-  noteheadBlack:{w:1.18,d:'M0.388 0.5C0.744 0.5 1.18 0.172 1.18 -0.168C1.18 -0.372 1.02 -0.5 0.792 -0.5C0.352 -0.5 0 -0.176 0 0.168C0 0.376 0.172 0.5 0.388 0.5Z'},
-  noteheadHalf:{w:1.18,d:'M0.388 0.5C1.048 0.5 1.18 -0.036 1.18 -0.168C1.18 -0.372 1.016 -0.5 0.784 -0.5C0.188 -0.5 0 -0.04 0 0.168C0 0.38 0.168 0.5 0.388 0.5ZM0.692 0.184C0.512 0.304 0.388 0.348 0.3 0.348C0.216 0.348 0.168 0.304 0.14 0.256C0.128 0.232 0.116 0.204 0.116 0.176C0.116 0.088 0.204 -0.02 0.48 -0.18C0.68 -0.296 0.804 -0.336 0.884 -0.336C0.96 -0.336 1.004 -0.3 1.032 -0.252C1.044 -0.228 1.056 -0.204 1.056 -0.176C1.056 -0.096 0.972 0 0.692 0.184Z'},
-  sharp:{w:0.996,d:'M0.948 -0.472C0.976 -0.484 0.996 -0.516 0.996 -0.54L0.996 -0.824C0.996 -0.844 0.984 -0.856 0.968 -0.856C0.96 -0.856 0.956 -0.856 0.948 -0.852C0.948 -0.852 0.868 -0.82 0.848 -0.816C0.82 -0.816 0.792 -0.836 0.792 -0.868L0.792 -1.356C0.792 -1.38 0.768 -1.4 0.736 -1.4C0.696 -1.4 0.672 -1.38 0.672 -1.356L0.672 -0.836C0.668 -0.796 0.656 -0.744 0.62 -0.72C0.572 -0.692 0.436 -0.636 0.368 -0.62C0.332 -0.62 0.32 -0.668 0.32 -0.7L0.32 -1.18C0.32 -1.204 0.292 -1.224 0.264 -1.224C0.224 -1.224 0.2 -1.204 0.2 -1.18L0.2 -0.64C0.2 -0.584 0.176 -0.544 0.152 -0.532C0.128 -0.52 0.048 -0.488 0.048 -0.488C0.02 -0.48 0 -0.448 0 -0.424L0 -0.14C0 -0.116 0.012 -0.104 0.032 -0.104C0.036 -0.104 0.044 -0.108 0.048 -0.108C0.048 -0.108 0.108 -0.132 0.136 -0.148C0.14 -0.148 0.144 -0.152 0.148 -0.152C0.176 -0.152 0.2 -0.112 0.2 -0.08L0.2 0.316C0.2 0.36 0.18 0.396 0.156 0.408C0.132 0.416 0.048 0.452 0.048 0.452C0.02 0.46 0 0.492 0 0.516L0 0.8C0 0.824 0.012 0.836 0.032 0.836C0.036 0.836 0.044 0.832 0.048 0.832C0.048 0.832 0.104 0.808 0.14 0.796C0.144 0.792 0.148 0.792 0.152 0.792C0.18 0.792 0.2 0.836 0.2 0.856L0.2 1.348C0.2 1.372 0.224 1.392 0.252 1.392C0.292 1.392 0.32 1.372 0.32 1.348L0.32 0.792C0.32 0.74 0.34 0.712 0.36 0.704L0.604 0.604C0.608 0.604 0.616 0.6 0.62 0.6C0.652 0.6 0.672 0.648 0.672 0.672L0.672 1.172C0.672 1.196 0.696 1.216 0.724 1.216C0.768 1.216 0.792 1.196 0.792 1.172L0.792 0.604C0.792 0.572 0.808 0.524 0.836 0.512C0.864 0.5 0.948 0.468 0.948 0.468C0.976 0.456 0.996 0.424 0.996 0.4L0.996 0.116C0.996 0.096 0.984 0.084 0.968 0.084C0.96 0.084 0.956 0.084 0.948 0.088L0.844 0.128C0.82 0.128 0.792 0.104 0.792 0.056L0.792 -0.316C0.792 -0.344 0.812 -0.42 0.844 -0.432ZM0.672 0.18C0.648 0.26 0.46 0.34 0.368 0.34C0.344 0.34 0.324 0.332 0.32 0.32C0.312 0.304 0.308 0.216 0.308 0.12C0.308 -0.004 0.312 -0.144 0.32 -0.176C0.328 -0.244 0.512 -0.328 0.612 -0.328C0.64 -0.328 0.664 -0.32 0.672 -0.304C0.68 -0.284 0.688 -0.184 0.688 -0.076C0.688 0.032 0.68 0.144 0.672 0.18Z'},
-  dot:{w:0.4,d:'M0.4 0C0.4 -0.112 0.312 -0.2 0.2 -0.2C0.088 -0.2 0 -0.112 0 0C0 0.112 0.088 0.2 0.2 0.2C0.312 0.2 0.4 0.112 0.4 0Z'},
-  rest8th:{w:1,d:'M0.536 -0.428C0.536 -0.576 0.416 -0.696 0.268 -0.696C0.12 -0.696 0 -0.576 0 -0.428C0 -0.344 0.048 -0.272 0.108 -0.224C0.144 -0.2 0.18 -0.18 0.22 -0.172C0.252 -0.164 0.288 -0.156 0.324 -0.156C0.38 -0.156 0.436 -0.168 0.48 -0.184C0.536 -0.2 0.572 -0.216 0.624 -0.244C0.632 -0.248 0.64 -0.248 0.644 -0.248C0.66 -0.248 0.664 -0.232 0.664 -0.212C0.664 -0.2 0.664 -0.184 0.66 -0.168C0.648 -0.108 0.36 0.688 0.288 0.952C0.288 1 0.38 1.004 0.404 1.004C0.448 1.004 0.504 0.996 0.544 0.964C0.556 0.956 0.948 -0.448 0.948 -0.448C0.964 -0.52 0.984 -0.584 0.988 -0.604C0.988 -0.644 0.948 -0.664 0.94 -0.668C0.932 -0.668 0.92 -0.668 0.896 -0.652C0.868 -0.628 0.668 -0.388 0.536 -0.388Z'},
-  restQuarter:{w:1.08,d:'M0.312 0.152C0.376 0.232 0.432 0.308 0.484 0.392C0.492 0.408 0.508 0.44 0.508 0.448C0.508 0.452 0.508 0.46 0.504 0.464C0.496 0.48 0.48 0.484 0.46 0.484C0.444 0.484 0.412 0.476 0.396 0.472C0.376 0.472 0.352 0.46 0.332 0.46C0.16 0.46 0.004 0.632 0.004 0.844C0.004 1.044 0.176 1.24 0.468 1.464C0.5 1.488 0.54 1.5 0.572 1.5C0.6 1.5 0.628 1.492 0.632 1.476C0.636 1.464 0.64 1.456 0.64 1.448C0.64 1.412 0.608 1.38 0.576 1.352C0.524 1.352 0.48 1.244 0.472 1.208C0.46 1.176 0.456 1.14 0.456 1.104C0.456 0.98 0.516 0.84 0.644 0.816C0.664 0.812 0.684 0.812 0.708 0.812C0.824 0.812 0.956 0.856 1.02 0.88C1.024 0.88 1.028 0.884 1.032 0.884C1.044 0.888 1.052 0.888 1.06 0.888C1.072 0.888 1.08 0.884 1.08 0.872C1.08 0.824 0.976 0.692 0.932 0.644C0.78 0.46 0.656 0.312 0.656 0.088C0.656 0.072 0.66 0.052 0.66 0.036C0.676 -0.196 0.82 -0.388 0.924 -0.552C0.936 -0.572 0.94 -0.592 0.94 -0.612C0.94 -0.652 0.924 -0.688 0.924 -0.688C0.924 -0.688 0.332 -1.392 0.264 -1.46C0.244 -1.48 0.216 -1.492 0.192 -1.492C0.152 -1.492 0.112 -1.464 0.112 -1.408C0.112 -1.388 0.116 -1.368 0.128 -1.344C0.144 -1.3 0.372 -1.096 0.372 -0.808C0.372 -0.66 0.312 -0.488 0.132 -0.3C0.092 -0.26 0.076 -0.216 0.076 -0.184C0.076 -0.128 0.116 -0.088 0.116 -0.088Z'},
-  tuplet3:{w:1.184,d:'M0.488 -0.828C0.436 -0.828 0.408 -0.804 0.408 -0.768C0.408 -0.732 0.436 -0.708 0.488 -0.708L0.528 -0.708C0.676 -0.708 0.748 -0.62 0.748 -0.492C0.748 -0.316 0.624 -0.072 0.38 -0.072C0.3 -0.072 0.236 -0.104 0.236 -0.144C0.236 -0.168 0.256 -0.176 0.288 -0.192C0.332 -0.212 0.388 -0.26 0.388 -0.364C0.388 -0.46 0.32 -0.508 0.236 -0.508C0.124 -0.508 0.04 -0.408 0.04 -0.276C0.04 -0.116 0.168 0.032 0.452 0.032C0.792 0.032 1.072 -0.172 1.072 -0.488C1.072 -0.588 1.02 -0.684 0.916 -0.736C0.888 -0.748 0.872 -0.752 0.872 -0.772C0.872 -0.784 0.888 -0.792 0.92 -0.808C1.088 -0.876 1.224 -1.004 1.224 -1.164C1.224 -1.372 1.024 -1.5 0.78 -1.5C0.528 -1.5 0.32 -1.368 0.312 -1.152L0.312 -1.144C0.312 -1.044 0.376 -0.98 0.464 -0.98C0.564 -0.98 0.644 -1.06 0.644 -1.168C0.644 -1.212 0.628 -1.244 0.608 -1.268C0.58 -1.292 0.56 -1.308 0.56 -1.32C0.56 -1.348 0.608 -1.376 0.692 -1.376C0.848 -1.376 0.9 -1.28 0.9 -1.192C0.9 -0.98 0.764 -0.828 0.532 -0.828Z'},
-  timeSig4:{w:1.88,d:'M1.448 0.296L1.448 -0.56C1.448 -0.592 1.444 -0.628 1.4 -0.628C1.364 -0.628 1.344 -0.62 1.32 -0.592L0.94 -0.132C0.924 -0.112 0.904 -0.088 0.904 -0.04L0.904 0.296L0.364 0.296C0.684 0.024 1.324 -0.884 1.336 -0.928C1.336 -0.936 1.34 -0.94 1.34 -0.948C1.34 -0.98 1.312 -1.004 1.28 -1.004C1.244 -1.004 1.08 -0.996 1.008 -0.996C0.936 -0.996 0.756 -1.004 0.724 -1.004C0.688 -1.004 0.632 -0.992 0.632 -0.928C0.632 -0.432 0.24 0.124 0.12 0.292L0.096 0.324C0.096 0.328 0.092 0.332 0.092 0.336C0.084 0.352 0.08 0.368 0.08 0.38C0.08 0.42 0.112 0.448 0.16 0.448L0.904 0.448L0.904 0.7C0.904 0.808 0.816 0.84 0.744 0.84C0.68 0.84 0.652 0.876 0.652 0.916C0.652 0.956 0.668 1 0.728 1L1.58 1C1.62 1 1.66 0.972 1.66 0.916C1.66 0.86 1.612 0.836 1.572 0.836C1.532 0.836 1.448 0.812 1.448 0.684L1.448 0.448L1.74 0.448C1.78 0.448 1.8 0.42 1.8 0.372C1.8 0.324 1.784 0.296 1.74 0.296Z'}
-};
-const rs=$('#riffSvg'),INK='#1F2A44',BG='#F3EBDD',GREY='#5B6378';
-const X0=14,END=546;
-const f2=v=>+v.toFixed(2);
-const use=(n,x,y,s)=>`<use href="#bv-${n}" fill="${INK}" transform="translate(${f2(x)} ${f2(y)}) scale(${s})"/>`;
-const line=(x1,y1,x2,y2,a='')=>`<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="${INK}" ${a}/>`;
+const rs=$('#riffSvg');
+const X0=14,END=546,TY=40,SG=13;
 const nt=(x,inner)=>`<g class="nt" data-x="${f2(x)}">${inner}</g>`;
-let riff=`<defs>${Object.entries(BRAVURA).map(([n,g])=>`<path id="bv-${n}" d="${g.d}"/>`).join('')}</defs>`;
-
-/* -- tab: string 0 is the top e; an eighth-note grid, 8 columns a bar -- */
-const TTX=42,TBW=(END-TTX)/3,TY=40,SG=13,TB=TY+5*SG,PAD=12,CW=(TBW-2*PAD)/8;
-const cx=(b,c)=>TTX+b*TBW+PAD+c*CW+CW/2, sy=s=>TY+s*SG;
-const TAB=[[0,0,5,3],[0,0,1,3],[0,2,3,0],[0,3,2,0],[0,4,1,3],[0,5,2,0],[0,6,2,2],[0,7,1,3],[1,0,4,3],[1,1,4,3],[1,2,2,0],[1,3,1,3],[1,4,3,2],[1,5,2,0],[1,6,1,3],[1,6,0,3],[2,0,0,3],[2,1,0,5],[2,2,1,5],[2,3,1,3],[2,4,2,4],[2,6,2,2]];
-for(let s=0;s<6;s++)riff+=line(X0,sy(s),END,sy(s),'stroke-opacity=".45"');
-for(const x of [X0,TTX+TBW,TTX+2*TBW])riff+=line(x,TY,x,TB,'stroke-opacity=".6"');
-riff+=line(END-4.5,TY,END-4.5,TB,'stroke-opacity=".6"')+line(END-1.25,TY,END-1.25,TB,'stroke-width="2.5"');
-['T','A','B'].forEach((l,i)=>{const y=TY+5*SG/3*(i+.5);riff+=`<rect x="${X0+9}" y="${f2(y-6)}" width="12" height="12" fill="${BG}"/><text x="${X0+15}" y="${f2(y+4.7)}" font-size="13" font-weight="700" text-anchor="middle" fill="${INK}">${l}</text>`});
-riff+=TAB.map(([b,c,s,f])=>nt(cx(b,c),`<rect x="${f2(cx(b,c)-6)}" y="${sy(s)-7.5}" width="12" height="15" fill="${BG}"/><text x="${f2(cx(b,c))}" y="${sy(s)+4.5}" font-size="12.5" font-weight="600" text-anchor="middle" fill="${INK}" style="font-variant-numeric:tabular-nums">${f}</text>`)).join('');
-const tmark=(x,y,t,a='middle')=>`<text x="${f2(x)}" y="${f2(y)}" font-size="9.5" font-weight="600" text-anchor="${a}" fill="${INK}">${t}</text>`;
-/* hammer-on and pull-off: an arc over the two notes with H or P */
-for(const [b,c0,c1,s,l] of [[0,5,6,2,'H'],[2,2,3,1,'P']]){const a=cx(b,c0),z=cx(b,c1),y=sy(s)-8.5;
-  riff+=nt(z,`<path d="M${f2(a)} ${y}Q${f2((a+z)/2)} ${y-6} ${f2(z)} ${y}" fill="none" stroke="${INK}"/>${tmark((a+z)/2,y-6.5,l)}`)}
+const T=engraveTab({X0,END,TTX:42,TY,SG,bars:3,bg:BG,final:true,nt}),{cx,sy,CW,TB}=T;
+let riff=T.g+slur(T,0,5,6,2,'H',nt)+slur(T,2,2,3,1,'P',nt);
 /* slide up: a rising line between the two notes */
 riff+=nt(cx(2,1),line(cx(2,0)+5,sy(0)+4.5,cx(2,1)-5,sy(0)-4.5));
 const ABOVE=TY-14;
@@ -191,78 +288,14 @@ riff+=RHY.map(([b,c])=>nt(cx(b,c),line(cx(b,c),RT,cx(b,c),RB,'stroke-width="1.2"
 RHY.forEach(([b,c,d],i)=>{const n=RHY[i+1];if(d===1&&c%2===0&&n&&n[0]===b&&n[1]===c+1&&n[2]===1)
   riff+=nt(cx(b,c+1),`<rect x="${f2(cx(b,c)-.6)}" y="${f2(RB-BT)}" width="${f2(CW+1.2)}" height="${f2(BT)}" fill="${INK}"/>`)});
 riff+=`<text x="${X0}" y="${f2(RB+30)}" font-size="12" font-weight="600" fill="${GREY}">Intro riff</text>`;
-
-/* -- staff: treble clef, the song's key (G: F♯) and 4/4, spaced and beamed the way the app does it -- */
-const SP=11,SB=262,ST=SB-4*SP,STX=107,SBW=(END-STX)/3,yPos=p=>SB-p*SP/2,HW=1.18*SP,STH=.12*SP;
-const POS={'F#4':1,G4:2,A4:3,B4:4,'C#5':5,D5:6,E5:7};
-const TICKS={2:96,4:48,8:24,16:12};
-/* [pitch or 'r', value, flags]: t = tied to the next note, d = dotted, 3 = triplet, s = written sharp */
-const HOOK=[[['D5',8],['D5',8],['B4',4],['A4',8],['G4',8],['A4',4,'t']],
-  [['A4',8],['G4',16],['F#4',16],['G4',4,'d'],['r',8],['r',4]],
-  [['B4',8,'3'],['C#5',8,'3s'],['D5',8,'3'],['E5',2],['r',4]]];
-for(let i=0;i<5;i++)riff+=line(X0,ST+i*SP,END,ST+i*SP,'stroke-opacity=".55" stroke-width="1.3"');
-for(const x of [STX+SBW,STX+2*SBW])riff+=line(x,ST,x,SB,'stroke-opacity=".7" stroke-width="1.6"');
-riff+=line(END-6,ST,END-6,SB,'stroke-opacity=".7" stroke-width="1.6"')+line(END-2.75,ST,END-2.75,SB,'stroke-width="5.5"');
-riff+=use('gClef',X0+5,yPos(2),SP);
-const KX=X0+5+(2.7+.8)*SP;riff+=use('sharp',KX,yPos(8),SP);
-const TSX=KX+(1+.6)*SP;riff+=use('timeSig4',TSX,yPos(6),SP)+use('timeSig4',TSX,yPos(2),SP);
-const notes=[];
-HOOK.forEach((bar,b)=>{
-  /* natural spacing (app: 1.6 + 1.3·√(ticks/48) spaces, +0.6 if dotted), scaled to fill the bar */
-  let x=SP*1.2;const items=[];
-  for(const [p,v,fl=''] of bar){
-    const tk=fl.includes('3')?TICKS[v]*2/3:TICKS[v]*(fl.includes('d')?1.5:1);
-    const it={p,v,fl,tk,rest:p==='r'};
-    if(fl.includes('s')){it.accX=x;x+=(.996+.25)*SP}
-    it.x=x;items.push(it);
-    x+=SP*(1.6+1.3*Math.sqrt(tk/48))+(fl.includes('d')?SP*.6:0);
-  }
-  const k=SBW/(x+SP*.6),bx=STX+b*SBW;
-  for(const it of items){it.x=bx+it.x*k;if(it.accX!==undefined)it.accX=bx+it.accX*k;it.bar=b;if(!it.rest){it.pos=POS[it.p];it.y=yPos(it.pos);it.up=it.pos<4}notes.push(it)}
-  /* beams: runs of eighths and sixteenths inside one beat; rests break them */
-  let tick=0,run=[];const runs=[];
-  const close=()=>{if(run.length>1)runs.push(run);run=[]};
-  for(const it of items){const beat=Math.floor(tick/48+1e-6),ok=!it.rest&&(it.v===8||it.v===16);
-    if(run.length&&(!ok||run.beat!==beat))close();
-    if(ok){if(!run.length)run.beat=beat;run.push(it)}
-    tick+=it.tk}
-  close();
-  for(const r of runs){
-    const up=r.reduce((a,n)=>a+n.pos,0)/r.length<4,ys=r.map(n=>n.y),mid=yPos(4);
-    const by=up?Math.min(Math.min(...ys)-3.5*SP,mid):Math.max(Math.max(...ys)+3.5*SP,mid);
-    for(const n of r){n.up=up;n.stemEnd=by;n.beamed=true}
-    const sx=n=>up?n.x+HW-STH/2:n.x+STH/2,T=.5*SP,G=.25*SP;
-    const beam=(a,z,lv)=>{const o=lv*(T+G),top=up?by+o:by-o-T;return `<rect x="${f2(a)}" y="${f2(top)}" width="${f2(Math.max(z-a,1))}" height="${f2(T)}" fill="${INK}"/>`};
-    let g=beam(sx(r[0]),sx(r[r.length-1]),0);
-    for(let i=0;i<r.length;i++)if(r[i].v===16){let j=i;while(j+1<r.length&&r[j+1].v===16)j++;
-      g+=j>i?beam(sx(r[i]),sx(r[j]),1):(i===0?beam(sx(r[i]),sx(r[i])+1.1*SP,1):beam(sx(r[i])-1.1*SP,sx(r[i]),1));i=j}
-    riff+=nt(sx(r[r.length-1]),g);
-    /* a 3 over each triplet group, above the notes and the staff */
-    if(r[0].fl.includes('3')){const a=r[0],z=r[r.length-1],top=Math.min(ST,Math.min(...ys)-.5*SP)-.5*SP;
-      riff+=nt(z.x,use('tuplet3',(a.x+z.x+HW)/2-.592*SP,top,SP))}
-  }
-});
-notes.forEach((n,i)=>{
-  if(n.rest){riff+=nt(n.x+.5*SP,use(n.v===8?'rest8th':'restQuarter',n.x,yPos(4),SP));return}
-  let g='';
-  if(n.accX!==undefined)g+=use('sharp',n.accX,n.y,SP);
-  g+=use(n.v===2?'noteheadHalf':'noteheadBlack',n.x,n.y,SP);
-  const end=n.stemEnd??(n.up?n.y-3.5*SP:n.y+3.5*SP);
-  g+=n.up?line(n.x+HW-STH/2,n.y-.168*SP,n.x+HW-STH/2,end,`stroke-width="${STH}"`):line(n.x+STH/2,n.y+.168*SP,n.x+STH/2,end,`stroke-width="${STH}"`);
-  /* a dot sits in a space: a note on a line has its dot in the space above */
-  if(n.fl.includes('d'))g+=use('dot',n.x+HW+.25*SP,yPos(n.pos%2?n.pos:n.pos+1),SP);
-  riff+=nt(n.x+HW/2,g);
-  /* a tie to the next note, on the side away from the stem */
-  if(n.fl.includes('t')){const m=notes.slice(i+1).find(o=>!o.rest),above=!n.up,y=n.y+(above?-1:1)*.6*SP;
-    const x1=n.x+HW*.8,x2=m.x+HW*.2,c=Math.min(.8*SP,(x2-x1)*.25)*(above?-1:1),md=.22*SP*(above?-1:1),xm=(x1+x2)/2;
-    riff+=nt(x2,`<path d="M${f2(x1)} ${f2(y)}Q${f2(xm)} ${f2(y+c*2)} ${f2(x2)} ${f2(y)}Q${f2(xm)} ${f2(y+c*2-md*2)} ${f2(x1)} ${f2(y)}Z" fill="${INK}"/>`)}
-});
+const SB=262;
+riff+=engraveStaff({X0,END,STX:107,SP:11,SB,bars:HOOK,final:true,nt});
 riff+=`<text x="${X0}" y="${SB+44}" font-size="12" font-weight="600" fill="${GREY}">Chorus hook</text>`;
 riff+=`<line id="ph" x1="0" x2="0" y1="8" y2="${SB+30}" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/>`;
 rs.innerHTML=riff;
 const nts=[...rs.querySelectorAll('.nt')],ph=$('#ph');
 function rRiffs(p){
-  const x=lerp(TTX-6,END+6,seg(p,.08,.86));
+  const x=lerp(36,END+6,seg(p,.08,.86));
   ph.setAttribute('transform',`translate(${x} 0)`);ph.setAttribute('opacity',p>=.9?1-seg(p,.9,.96):1);
   nts.forEach(n=>n.setAttribute('opacity',clamp((x-+n.dataset.x+4)/14)));
 }
@@ -280,10 +313,11 @@ nk+=[1,2,3,4,5].map(f=>`<text x="${20+f*118-59}" y="140" font-size="12" text-anc
 neck.innerHTML=nk;
 const capo=$('#capo');
 function rKey(p){
-  const a=io3(seg(p,.28,.42)),b=io3(seg(p,.7,.82)),row=a+b;
+  const a=io3(seg(p,.28,.42)),b=io3(seg(p,.62,.8)),row=a+b;
   reels.forEach(r=>{r.style.transform=`translateY(${-row*1.25}em)`});
-  capo.setAttribute('opacity',seg(p,.56,.62));capo.setAttribute('transform',`translate(${-240*(1-io3(seg(p,.56,.68)))} 0)`);
-  keyLab.textContent=row<.5?'Key of G':row<1.5?'Transposed to A major':'Capo 2 · play G shapes, sounding in A';
+  capo.setAttribute('opacity',seg(p,.54,.6));capo.setAttribute('transform',`translate(${-240*(1-io3(seg(p,.54,.68)))} 0)`);
+  keyLab.textContent=row<.5?'Key of G':p<.54?'Transposed to A major':'Capo 2 · play G shapes, sounding in A';
+  keyLab.style.opacity=p<.5?1:p<.54?1-seg(p,.5,.54):seg(p,.54,.6);
 }
 
 /* ---------- 8. DEVICES ---------- */
@@ -340,18 +374,20 @@ document.fonts.ready.then(()=>{stackFrags();update()});
    Ported from timesakeapp.com. A wheel, trackpad, touch or key gesture of any size moves one stop.
    A pause (> 200 ms), a change of direction or a sudden surge counts as a new gesture, and a reverse
    swipe mid-glide turns around at once. Reduce Motion keeps ordinary scrolling (the page is unpinned). */
-let scrollAnim=null,glideY=null;
+let scrollAnim=null,glideY=null,queued=0;
 /* During a glide the scenes follow the glide's exact position (glideY), not scrollY: Safari rounds scrolling
    to whole pixels, so at the slow start and end of a glide scrollY moves in uneven 0/1/2px steps and the
    animation stutters. The sticky stages still follow the real scrollY, so they stay perfectly still. */
 const maxY=()=>document.documentElement.scrollHeight-innerHeight;
-function goTo(y,d,fn){scrollAnim={fn:fn||io3,y0:scrollY,y1:Math.max(0,Math.min(y,maxY())),t0:performance.now(),dur:d*1000};requestAnimationFrame(glide)}
+function goTo(y,d,fn){queued=0;scrollAnim={fn:fn||io3,y0:scrollY,y1:Math.max(0,Math.min(y,maxY())),t0:performance.now(),dur:d*1000};requestAnimationFrame(glide)}
 function glide(now){
   const a=scrollAnim;if(!a)return;
   const k=clamp((now-a.t0)/a.dur),y=lerp(a.y0,a.y1,a.fn(k));
   scrollTo(0,y);glideY=Math.abs(scrollY-y)<1.5?y:null;
   if(k>=1){scrollAnim=null;glideY=null}
   update();
+  /* a fresh swipe made during the glide plays the next stage as soon as this one lands */
+  if(!scrollAnim&&queued){const d=queued;queued=0;step(d)}
   if(scrollAnim===a)requestAnimationFrame(glide);
 }
 const OPEN_GLIDE=3.2;   /* the midnight screen closing into the icon: slow and soft */
@@ -362,13 +398,13 @@ const ARRIVE=1.2;
 const STAGES={
   open:[[0,1.4],[1,OPEN_GLIDE,soft]],                          /* hero → the app icon and wordmark */
   scatter:[[0,ARRIVE],[1,2.6,soft]],                           /* scraps gather into the document */
-  chords:[[0,ARRIVE],[.5,2.2,soft],[1,1.8,soft]],              /* chords drop in → the sheet narrows to iPhone */
-  voice:[[0,ARRIVE],[.58,3.2,soft],[.74,1.4,soft],[1,1.6,soft]],  /* recording → filed as Take 1 → Take 2 */
-  rhymes:[[0,ARRIVE],[.42,2,soft],[1,2,soft]],                 /* perfect rhymes → near rhymes */
+  chords:[[.5,2.6,soft],[1,1.8,soft]],                         /* arrive as the chords drop in → the sheet narrows to iPhone */
+  voice:[[0,ARRIVE],[1,4.6,soft]],                             /* record → filed as Take 1 and Take 2 */
+  rhymes:[[.34,2.6,soft],[1,2.4,soft]],                        /* arrive as the line types itself → underline and rhymes */
   riffs:[[0,ARRIVE],[1,3.6,soft]],                             /* the playhead writes the riff and the hook */
-  key:[[0,ARRIVE],[.5,1.6,soft],[.69,1.4,soft],[1,1.6,soft]],  /* G → A → capo on → G shapes */
-  devices:[[0,ARRIVE],[.42,1.8,soft],[1,2.2,soft]],            /* the iPhone fills → syncs to iPad and Mac */
-};
+  key:[[0,ARRIVE],[.5,1.6,soft],[1,2.2,soft]],                 /* G → A → capo on, G shapes */
+  devices:[[.42,2.6,soft],[1,2.2,soft]],                       /* arrive as the iPhone fills → syncs to iPad and Mac */
+}
 function stops(){
   const vh=innerHeight,max=maxY(),out=[];
   for(const [k,st] of Object.entries(STAGES)){const el=$(`[data-scene="${k}"]`);for(const [p,d,fn] of st)out.push({y:el.offsetTop+(el.offsetHeight-vh)*p,d,fn})}
@@ -381,8 +417,8 @@ function step(dir){
   const st=stops(),cur=glideY??scrollY;
   const here=st.reduce((b,o)=>Math.abs(o.y-cur)<Math.abs(b.y-cur)?o:b,st[0]);
   const target=dir>0?st.find(o=>o.y>cur+4):[...st].reverse().find(o=>o.y<cur-4);
-  /* going back replays the glide that brought you here, at the same pace */
-  if(target){goTo(target.y,dir>0?target.d:here.d,dir>0?target.fn:here.fn);animDir=dir}
+  /* going back replays the glide that brought you here, with the same easing but never slower than 1.8 s */
+  if(target){goTo(target.y,dir>0?target.d:Math.min(here.d,1.8),dir>0?target.fn:here.fn);animDir=dir}
 }
 if(!RM){
   let lastWheel=0,lastAbs=0,gDir=0,consumed=false,ty=null;
@@ -394,14 +430,14 @@ if(!RM){
     if(m<1)return;
     const fresh=gap>200||d!==gDir||(m>lastAbs*2&&m>15);   /* a new gesture */
     lastAbs=m;
-    if(scrollAnim){if(d!==animDir){step(d);gDir=d;consumed=true}return}   /* reverse mid-glide */
+    if(scrollAnim){if(d!==animDir){queued=0;step(d);gDir=d;consumed=true}else if(fresh){queued=d;gDir=d;consumed=true}return}   /* reverse at once, or queue one more */
     if(consumed&&!fresh)return;
     step(d);gDir=d;consumed=true;
   },{passive:false});
   addEventListener('touchstart',e=>{ty=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
   /* the glide starts once the finger has moved 24px, not on lift-off, so the page answers straight away */
   addEventListener('touchmove',e=>{if(ty===null)return;e.preventDefault();const dy=ty-e.touches[0].clientY,d=dy>0?1:-1;
-    if(Math.abs(dy)>24){ty=null;if(!scrollAnim||d!==animDir)step(d)}},{passive:false});
+    if(Math.abs(dy)>24){ty=null;if(!scrollAnim||d!==animDir){queued=0;step(d)}else queued=d}},{passive:false});
   addEventListener('touchend',()=>{ty=null},{passive:true});
   addEventListener('keydown',e=>{
     if(e.target.closest('input,textarea,select'))return;
@@ -411,7 +447,7 @@ if(!RM){
     if(k==='Home'){e.preventDefault();goTo(0,1.6);return}
     if(k==='End'){e.preventDefault();goTo(1e7,1.6);return}
     if(!d||(k===' '&&e.target.closest('button,a,[role=button]')))return;
-    e.preventDefault();if(!scrollAnim)step(d);
+    e.preventDefault();if(!scrollAnim||d!==animDir){queued=0;step(d)}else queued=d;
   });
   /* in-page links glide to the first stop in their section */
   $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
