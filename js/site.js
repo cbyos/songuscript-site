@@ -538,7 +538,7 @@ fitAll();update();playTurn();
       done.id='betaDone';done.textContent=`Thanks, ${name}! You’re on the list.`;
       f.replaceWith(done);note.textContent='Your TestFlight invite will arrive by email.';
     }catch{b.disabled=false;b.textContent='Join the beta';
-      note.innerHTML='That didn’t send. Please try again, or email <a href="mailto:christian@songuscript.com">christian@songuscript.com</a>.';}
+      note.innerHTML='That didn’t send. Please try again, or email <a href="mailto:support@songuscript.com">support@songuscript.com</a>.';}
   });
 }
 }
