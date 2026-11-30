@@ -110,12 +110,15 @@ a:focus-visible,button:focus-visible{outline:3px solid #8EA2DB;outline-offset:3p
 .reel{display:flex;flex-direction:column;will-change:transform}
 .reel span{height:1.25em;line-height:1.25em;text-align:center}
 #neck{width:100%;max-width:620px;margin:0 auto;display:block}
+.kst,.ph{display:none}
+#rhyme .cut{display:none!important}
 
 /* devices + promises */
 .exports{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .exports span{border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:14px;background:var(--paper)}
 .band{padding:clamp(64px,9vw,120px) max(5vw,16px)}
 .wrap{max-width:1180px;margin:0 auto}
+#promise .wrap>h2,#promise .wrap>.lede{text-align:center;margin-left:auto;margin-right:auto}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:44px}
 .card{background:var(--mid2);border-radius:18px;padding:22px}
 .card svg{width:34px;height:34px;color:#F7D9A8}
@@ -147,6 +150,18 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) 32px;display:
   .card svg{width:26px;height:26px}
   .card b{font-size:17px;line-height:1.15;margin:8px 0 5px}
   .card p{font-size:13px;line-height:1.45}
+  /* rhymes: the card fills the space, with more rhymes to fill it */
+  #rhyme{align-self:stretch;overflow:hidden;padding:22px 20px}
+  .ph{display:block}.chips.ph{display:flex}
+  .chip{font-size:15px;padding:6px 13px}
+  /* key: the three steps stacked down the page, one at a time */
+  #keyfig{justify-content:space-between;gap:0;padding:4px 0 8px}
+  #keyfig>#keyLab,#keyfig>#reels,#keyfig>#neck{display:none}
+  .kst{display:flex;flex-direction:column;gap:12px;opacity:0}
+  .kst .klab{font-size:14px;color:var(--softd);text-align:center}
+  .kst .reels{gap:16px;font-size:24px}
+  .kneck{width:100%;display:block}
+  .rm .kst{opacity:1}
 }
 
 /* reduced motion: plain stacked page, everything shown finished */

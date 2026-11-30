@@ -262,20 +262,36 @@ function rVoice(p){
 
 /* ---------- 5. RHYMES ---------- */
 const PERFECT=['train','lane','chain','remain','explain','refrain','stain','campaign'],NEAR=['name','same','flame','fade','way','change'];
-$('#perfect').innerHTML=PERFECT.map(w=>`<span class="chip">${w}</span>`).join('');
-$('#near').innerHTML=NEAR.map(w=>`<span class="chip">${w}</span>`).join('');
+/* phones get a taller card, so more rhymes to fill it (hidden on wider screens) */
+const PERFECT2=['plain','again','brain','vain','crane','sustain','contain','obtain'],NEAR2=['frame','stay','place','wave','came','gate','day'],MULTI=['hurricane','entertain','weathervane','window pane','over again','in the lane'];
+const chipH=(w,x)=>`<span class="chip${x?' ph':''}">${w}</span>`;
+$('#perfect').innerHTML=PERFECT.map(w=>chipH(w)).join('')+PERFECT2.map(w=>chipH(w,1)).join('');
+$('#near').innerHTML=NEAR.map(w=>chipH(w)).join('')+NEAR2.map(w=>chipH(w,1)).join('');
+$('#multi').innerHTML=MULTI.map(w=>chipH(w,1)).join('');
 const chips=$$('.chip'),rline=$('#rline'),rhead=$('#rhead');
 /* the line types itself out as the scene arrives (one span a character, so it never reflows) */
 const RLINE='Paper lanterns in the rain',RU=RLINE.length-4;
 rline.innerHTML='<span class="tc on" aria-hidden="true"></span>'+[...RLINE].map((c,i)=>(i===RU?'<u>':'')+`<span class="tc" aria-hidden="true">${c}</span>`).join('')+'</u>';
 const tcs=[...rline.querySelectorAll('.tc')];
 let typed=-1,caret=null;
+/* phones: keep only as many of the extra rhymes as fit the card (dropping from the end) */
+const rcard=$('#rhyme'),rgs=$$('#rhyme .rg');
+function fitChips(){
+  $$('#rhyme .cut').forEach(c=>c.classList.remove('cut'));
+  if(!NARROW.matches)return;
+  const px=$$('#perfect .ph'),nx=$$('#near .ph'),xs=[...$$('#multi .chip')];
+  for(let i=0;i<Math.max(px.length,nx.length);i++){if(px[i])xs.push(px[i]);if(nx[i])xs.push(nx[i])}   /* extra perfect and near rhymes go first */
+  while(xs.length&&rcard.scrollHeight>rcard.clientHeight+1)xs.pop().classList.add('cut');
+  rgs.forEach(g=>{const c=g.nextElementSibling;if(![...c.children].some(x=>!x.classList.contains('cut'))){g.classList.add('cut');c.classList.add('cut')}});
+}
 function rRhymes(p){
   const n=Math.round(RLINE.length*seg(p,.03,.3)),cur=p<.36?tcs[n]:null;
   if(n!==typed){tcs.forEach((t,i)=>t.classList.toggle('on',i<=n));typed=n}
   if(cur!==caret){caret?.classList.remove('cur');cur?.classList.add('cur');caret=cur}
   const u=eo3(seg(p,.38,.48));rline.style.setProperty('--ul',u);rhead.style.opacity=u;
-  chips.forEach((c,i)=>{const t=.42+i*.03+(i>=PERFECT.length?.05:0),k=eo3(seg(p,t,t+.07));c.style.opacity=k;c.style.transform=`translateY(${10*(1-k)}px) scale(${.9+.1*k})`});
+  /* chips pop in group by group, spread over the same stretch however many are showing */
+  const vis=chips.filter(c=>NARROW.matches?!c.classList.contains('cut'):!c.classList.contains('ph')),gs=[...new Set(vis.map(c=>c.parentNode))],dt=.4/(vis.length+gs.length*1.5);
+  vis.forEach((c,i)=>{const t=.42+(i+gs.indexOf(c.parentNode)*1.5)*dt,k=eo3(seg(p,t,t+.07));c.style.opacity=k;c.style.transform=`translateY(${10*(1-k)}px) scale(${.9+.1*k})`});
 }
 
 /* ---------- 6. RIFFS ---------- */
@@ -356,12 +372,20 @@ nk+=`<g id="capo" opacity="0"><rect x="${20+2*118-30}" y="8" width="18" height="
 nk+=[1,2,3,4,5].map(f=>`<text x="${20+f*118-59}" y="140" font-size="12" text-anchor="middle" fill="#AEB3C2">${f}</text>`).join('');
 neck.innerHTML=nk;
 const capo=$('#capo');
+/* phones: the three steps get a neck each, and only the last one has the capo */
+const ksts=$$('.kst'),knecks=$$('.kneck');
+knecks.forEach((n,i)=>{n.innerHTML=nk.replace(' id="capo" opacity="0"',i===2?' class="kcapo"':' display="none"')});
+const kcapo=knecks[2].querySelector('.kcapo');
 function rKey(p){
   const a=io3(seg(p,.28,.42)),b=io3(seg(p,.62,.8)),row=a+b;
   reels.forEach(r=>{r.style.transform=`translateY(${-row*1.25}em)`});
   capo.setAttribute('opacity',seg(p,.54,.6));capo.setAttribute('transform',`translate(${-240*(1-io3(seg(p,.54,.68)))} 0)`);
   keyLab.textContent=row<.5?'Key of G':p<.54?'Transposed to A major':'Capo 2 · play G shapes, sounding in A';
   keyLab.style.opacity=p<.5?1:p<.54?1-seg(p,.5,.54):seg(p,.54,.6);
+  if(!NARROW.matches||RM)return;
+  const o=[1-seg(p,.26,.36),seg(p,.32,.44)*(1-seg(p,.56,.64)),seg(p,.6,.72)];
+  ksts.forEach((s,i)=>{const k=eo3(o[i]);s.style.opacity=k;s.style.transform=`translateY(${12*(1-k)}px)`});
+  kcapo.setAttribute('opacity',seg(p,.66,.72));kcapo.setAttribute('transform',`translate(${-240*(1-io3(seg(p,.66,.8)))} 0)`);
 }
 
 /* ---------- 8. DEVICES ---------- */
@@ -411,8 +435,8 @@ function update(){
 let ticking=false;
 const onScroll=()=>{if(scrollAnim)return;if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking=false;update()})}};
 addEventListener('scroll',onScroll,{passive:true});
-addEventListener('resize',()=>{buildRiff();fitAll();update()});
-document.fonts.ready.then(()=>{stackFrags();update()});
+addEventListener('resize',()=>{buildRiff();fitChips();fitAll();update()});
+document.fonts.ready.then(()=>{stackFrags();fitChips();update()});
 
 /* ---------- stepped scrolling: every gesture glides to exactly one next or previous stop ----------
    Ported from timesakeapp.com. A wheel, trackpad, touch or key gesture of any size moves one stop.
