@@ -383,7 +383,7 @@ function rKey(p){
   keyLab.textContent=row<.5?'Key of G':p<.54?'Transposed to A major':'Capo 2 · play G shapes, sounding in A';
   keyLab.style.opacity=p<.5?1:p<.54?1-seg(p,.5,.54):seg(p,.54,.6);
   if(!NARROW.matches||RM)return;
-  const o=[1-seg(p,.26,.36),seg(p,.32,.44)*(1-seg(p,.56,.64)),seg(p,.6,.72)];
+  const o=[1,seg(p,.3,.44),seg(p,.6,.72)];   /* each step stays once it has arrived */
   ksts.forEach((s,i)=>{const k=eo3(o[i]);s.style.opacity=k;s.style.transform=`translateY(${12*(1-k)}px)`});
   kcapo.setAttribute('opacity',seg(p,.66,.72));kcapo.setAttribute('transform',`translate(${-240*(1-io3(seg(p,.66,.8)))} 0)`);
 }

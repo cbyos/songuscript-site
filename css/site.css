@@ -154,7 +154,7 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) 32px;display:
   #rhyme{align-self:stretch;overflow:hidden;padding:22px 20px}
   .ph{display:block}.chips.ph{display:flex}
   .chip{font-size:15px;padding:6px 13px}
-  /* key: the three steps stacked down the page, one at a time */
+  /* key: the three steps stacked down the page, arriving one swipe at a time */
   #keyfig{justify-content:space-between;gap:0;padding:4px 0 8px}
   #keyfig>#keyLab,#keyfig>#reels,#keyfig>#neck{display:none}
   .kst{display:flex;flex-direction:column;gap:12px;opacity:0}
