@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=3">
+<link rel="stylesheet" href="css/site.css?v=4">
 </head>
 <body>
 
@@ -179,7 +179,15 @@
   <div class="wrap">
     <svg class="m" viewBox="0 0 1000 1000" aria-hidden="true"><rect width="1000" height="1000" fill="#1F2A44"/><path d="M265.3,401.93c-2.35-2.89-7.03-1.16-6.91,2.56.06,2.06.21,4.45.5,7.17,3.18,30.6,31.86,52.46,59.98,61.2,54.74,16.1,120.11,2.68,175.34-9.13,32.3-6.73,66.32-15.38,98.62-19.95,44.87-5.88,91.27-8.19,135.59,2.56,103.36,23.02,160.11,136.25,114.48,232.71l-.07.15c-28.9,62.66-99.76,100.61-166.76,92.71-25.31-1.86-50.51-8.78-70.62-24.77-20.44-15.28-35.46-37.51-40.75-62.56-4.6-20.51-5.13-42.33,2.42-62.18,8.07-23.66,23.45-45.23,44.9-58.4,24.5-15.36,54.33-22.28,82.93-16.18,24.55,4.54,45.64,19.66,63.33,36.99,5.09,4.98,8.25,9.76,14.25,17.08.83.98,2.69,3.48,2.69,3.48.11.57-1.57-15.79-4.02-24-8.33-27.93-31.77-46.18-58.19-53.17-68.22-16.64-142.13,3.39-209.73,18.08-95.1,20.8-213.47,36.55-285.85-42.89-89.62-98.1-27.83-256.43,102.15-273.16,34.28-4.15,70.78,1.43,100.92,18.7,32.15,18.57,52.09,53.75,53.87,90.64,2.47,27.6-8.1,55.59-24.98,77.18-16,19.95-39.52,32.71-64.15,38.53-9.32,2.11-18.97,2.71-28.5,2.15-37.52-1.61-70.23-26.84-91.42-55.51h0Z" fill="#F3EBDD"/></svg>
     <h2>Write the whole song.</h2>
-    <p class="lede">Made by a songwriter, for songwriters. For iPhone, iPad and Mac.</p>
+    <p class="lede">Made by a songwriter, for songwriters. Songuscript is in beta. Try it before it reaches the App Store.</p>
+    <!-- Beta sign-up: posts to Formspree only when submitted (no scripts or requests load before then).
+         Form: "Songuscript Beta" in Christian's Formspree account. -->
+    <form id="beta" action="https://formspree.io/f/xnpdkzwa" method="POST">
+      <input type="text" name="name" placeholder="Your name" autocomplete="name" aria-label="Your name" required maxlength="80">
+      <input type="email" name="email" placeholder="Email address" autocomplete="email" aria-label="Email address" required maxlength="120">
+      <button type="submit">Join the beta</button>
+    </form>
+    <p class="note" id="betaNote">Used only to send your TestFlight invite. <a href="/privacy/#beta">Privacy</a></p>
     <a class="store" href="mailto:christian@songuscript.com?subject=Songuscript"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path fill="currentColor" d="M21.6 15.9c0-3.4 2.8-5 2.9-5.1-1.6-2.3-4-2.6-4.9-2.7-2.1-.2-4 1.2-5.1 1.2s-2.7-1.2-4.4-1.2C7.8 8.2 5.7 9.5 4.6 11.5c-2.4 4.1-.6 10.2 1.7 13.5 1.1 1.6 2.5 3.5 4.2 3.4 1.7-.1 2.3-1.1 4.4-1.1s2.6 1.1 4.4 1.1c1.8 0 3-1.7 4.1-3.3 1.3-1.9 1.8-3.7 1.8-3.8 0 0-3.6-1.4-3.6-5.4zM18.3 5.9c.9-1.1 1.6-2.7 1.4-4.2-1.3.1-3 .9-3.9 2-.9 1-1.6 2.6-1.4 4.1 1.5.1 3-.8 3.9-1.9z"/></svg><span><small>Coming soon to the</small><b>App Store</b></span></a>
     <p class="aside">Questions, early access or press: christian@songuscript.com</p>
   </div>
@@ -191,6 +199,6 @@
   <span>Sample song: “Paper Lanterns”, from the App Store screenshots.</span>
 </footer>
 
-<script src="js/site.js?v=3"></script>
+<script src="js/site.js?v=4"></script>
 </body>
 </html>

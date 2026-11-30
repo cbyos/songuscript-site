@@ -525,4 +525,20 @@ if(!RM){
   }));
 }
 fitAll();update();playTurn();
+/* ---------- beta sign-up ---------- */
+// Sends the form to Formspree in the background and thanks the visitor in place. Without JavaScript the
+// form still posts normally (Formspree shows its own thank-you page).
+{const f=$('#beta'),note=$('#betaNote');
+  if(f)f.addEventListener('submit',async e=>{
+    e.preventDefault();const b=f.querySelector('button');b.disabled=true;b.textContent='Sending…';
+    try{
+      const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
+      if(!r.ok)throw 0;
+      const name=f.elements.name.value.trim().split(/\s+/)[0], done=document.createElement('p');
+      done.id='betaDone';done.textContent=`Thanks, ${name}! You’re on the list.`;
+      f.replaceWith(done);note.textContent='Your TestFlight invite will arrive by email.';
+    }catch{b.disabled=false;b.textContent='Join the beta';
+      note.innerHTML='That didn’t send. Please try again, or email <a href="mailto:christian@songuscript.com">christian@songuscript.com</a>.';}
+  });
+}
 }
