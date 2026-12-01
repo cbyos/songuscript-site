@@ -542,3 +542,9 @@ fitAll();update();playTurn();
   });
 }
 }
+
+/* touchscreens: no pinch zoom (iOS ignores user-scalable=no, so cancel its gesture events) and no double tap */
+for(const e of['gesturestart','gesturechange','gestureend'])document.addEventListener(e,ev=>ev.preventDefault(),{passive:false});
+document.addEventListener('touchmove',ev=>{if(ev.touches.length>1||(ev.scale&&ev.scale!==1))ev.preventDefault()},{passive:false});
+let lastTap=0;document.addEventListener('touchend',ev=>{const t=Date.now();if(t-lastTap<350)ev.preventDefault();lastTap=t},{passive:false});
+document.addEventListener('dblclick',ev=>ev.preventDefault(),{passive:false});

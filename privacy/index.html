@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Privacy Policy — SONGUSCRIPT</title>
 <meta name="description" content="SONGUSCRIPT collects no data. Read the full privacy policy for the SONGUSCRIPT songwriting app.">
 <meta name="color-scheme" content="light dark">
@@ -201,6 +201,7 @@
   .policy a { color: inherit; }
   .policy strong { font-weight: 700; }
   footer a { color: inherit; }
+html{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
@@ -241,5 +242,12 @@
   <span>© 2026 SONGUSCRIPT · <a href="/">Home</a> · <a href="/support/">Support</a></span>
   <span>Made for songwriters.</span>
 </footer>
+<script>
+/* touchscreens: no pinch zoom (iOS ignores user-scalable=no, so cancel its gesture events) and no double tap */
+for(const e of['gesturestart','gesturechange','gestureend'])document.addEventListener(e,ev=>ev.preventDefault(),{passive:false});
+document.addEventListener('touchmove',ev=>{if(ev.touches.length>1||(ev.scale&&ev.scale!==1))ev.preventDefault()},{passive:false});
+let lastTap=0;document.addEventListener('touchend',ev=>{const t=Date.now();if(t-lastTap<350)ev.preventDefault();lastTap=t},{passive:false});
+document.addEventListener('dblclick',ev=>ev.preventDefault(),{passive:false});
+</script>
 </body>
 </html>
